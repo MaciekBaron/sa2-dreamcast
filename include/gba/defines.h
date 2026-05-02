@@ -48,6 +48,10 @@
 // Runs at 60fps with the "fast draw"
 #define DISPLAY_WIDTH  320
 #define DISPLAY_HEIGHT 180
+#elif defined(__DREAMCAST__)
+// Dreamcast native 240p output
+#define DISPLAY_WIDTH  320
+#define DISPLAY_HEIGHT 240
 #else
 #define DISPLAY_WIDTH  426
 #define DISPLAY_HEIGHT 240
@@ -163,6 +167,14 @@ typedef uint16_t winreg_t;
 
 #define RGB16(r, g, b) ((r) | ((g) << 5) | ((b) << 10))
 #define RGB16_REV(r, g, b) (((b) << 10) | ((g) << 5) | (r))
+
+#if defined(__DREAMCAST__)
+// DC PM_RGB555 has B in bits 0-4, G in 5-9, R in 10-14 (opposite to GBA BGR1555)
+#undef RGB16
+#define RGB16(r, g, b) ((b) | ((g) << 5) | ((r) << 10))
+#undef RGB16_REV
+#define RGB16_REV(r, g, b) (((r) << 10) | ((g) << 5) | (b))
+#endif
 
 #define RGB_BLACK RGB16(0, 0, 0)
 #define RGB_WHITE RGB16(31, 31, 31)

@@ -89,11 +89,22 @@ NONMATCH("asm/non_matching/game/sa2/stage/background/StageBgUpdate_Zone2Acts12.i
 
             x0 += 8;
             x0 = CLAMP_SIN_PERIOD(x0);
+#if defined(__DREAMCAST__)
+            {
+                s32 sinX0 = SIN(x0);
+                cursorX = camFracX + (sinX0 >> 13) + (COS(((gStageTime * 2) + x0) & 0x3FF) >> 11)
+                    + (SIN(CLAMP_SIN_PERIOD(dt + (i * 0x40))) >> 13);
+                *cursor++ = cursorX;
+                cursorY = (j / 2) + camFracY + (sinX0 >> 12) + (COS(CLAMP_SIN_PERIOD(gStageTime + (i * 8))) >> 10);
+                *cursor++ = cursorY;
+            }
+#else
             cursorX = camFracX + (SIN(x0) >> 13) + (COS(((gStageTime * 2) + x0) & 0x3FF) >> 11)
                 + (SIN(CLAMP_SIN_PERIOD(dt + (i * 0x40))) >> 13);
             *cursor++ = cursorX;
             cursorY = (j / 2) + camFracY + (SIN(x0) >> 12) + (COS(CLAMP_SIN_PERIOD(gStageTime + (i * 8))) >> 10);
             *cursor++ = cursorY;
+#endif
         };
     }
 }

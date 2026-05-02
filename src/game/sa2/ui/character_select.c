@@ -561,9 +561,9 @@ static void Task_RollInAnim(void)
         RenderTransitionInUIAnim(characterScreen);
     } else {
 #ifndef NON_MATCHING
-        characterScreen->carouselPosition -= Div(gSineTable[(((r0 = animFrame + 4) << 2) & 0x3FF) + 0x100], 3);
+        characterScreen->carouselPosition -= Div(COS(((r0 = animFrame + 4) << 2) & 0x3FF), 3);
 #else
-        characterScreen->carouselPosition -= Div(gSineTable[(((animFrame + 4) << 2) & 0x3FF) + 0x100], 3);
+        characterScreen->carouselPosition -= Div(COS(((animFrame + 4) << 2) & 0x3FF), 3);
 #endif
         if (characterScreen->amyUnlocked) {
             characterScreen->carouselPosition += 6;
@@ -1080,8 +1080,8 @@ static void RenderCarouselRollInAnim(struct CharacterSelectionScreen *characterS
                 u32 temp2;
                 s = &characterScreen->carouselBlobs[(i + 2) & 3];
                 temp2 = (temp + i * 0x66) & 0x3FF;
-                s->x = (gSineTable[temp2 + 0x100] * 0x5C >> 0xE) + 10;
-                s->y = (gSineTable[temp2] * 0x5C >> 0xE) + 80;
+                s->x = (COS(temp2) * 0x5C >> 0xE) + 10;
+                s->y = (SIN(temp2) * 0x5C >> 0xE) + 80;
                 DisplaySprite(s);
             }
         }
@@ -1107,8 +1107,8 @@ static void RenderTransitionInUIAnim(struct CharacterSelectionScreen *characterS
 
                 s = &characterScreen->carouselBlobs[temp2];
 
-                s->x = ((gSineTable[(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) + 0x100] * 0x5C) >> 0xE) + 10;
-                s->y = ((gSineTable[(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF)] * 0x5C) >> 0xE) + 0x50;
+                s->x = ((COS(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) * 0x5C) >> 0xE) + 10;
+                s->y = ((SIN(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) * 0x5C) >> 0xE) + 0x50;
                 DisplaySprite(s);
             }
         }
@@ -1120,8 +1120,8 @@ static void RenderTransitionInUIAnim(struct CharacterSelectionScreen *characterS
             if (temp3 != characterScreen->selectedCharacter || characterScreen->unk3C4 < 0xD) {
                 s = &characterScreen->carouselBlobs[temp3];
                 temp2 = ((temp + i * 0x66) + 4) & 0x3FF;
-                s->x = (gSineTable[temp2 + 0x100] * 0x5C >> 0xE) + 10;
-                s->y = (gSineTable[temp2] * 0x5C >> 0xE) + 0x50;
+                s->x = (COS(temp2) * 0x5C >> 0xE) + 10;
+                s->y = (SIN(temp2) * 0x5C >> 0xE) + 0x50;
                 DisplaySprite(s);
             }
         }
@@ -1135,8 +1135,8 @@ static void RenderTransitionInUIAnim(struct CharacterSelectionScreen *characterS
     s->prevVariant = -1;
 
     transform->rotation = 0;
-    transform->qScaleX = (gSineTable[(characterScreen->cursorAnimFrame * 0x10 + 0x100) & 0x3FF] >> 8) + 0xC0;
-    transform->qScaleY = (gSineTable[(characterScreen->cursorAnimFrame * 0x10 + 0x100) & 0x3FF] >> 8) + 0xC0;
+    transform->qScaleX = (COS((characterScreen->cursorAnimFrame * 0x10) & 0x3FF) >> 8) + 0xC0;
+    transform->qScaleY = (COS((characterScreen->cursorAnimFrame * 0x10) & 0x3FF) >> 8) + 0xC0;
     transform->x = s->x;
     transform->y = s->y;
 
@@ -1163,7 +1163,7 @@ static void RenderTransitionInUIAnim(struct CharacterSelectionScreen *characterS
 
     s = &characterScreen->characterSprite;
     if (i > 0) {
-        s->x = characterScreen->characterBaseXPos + (0x80 - (gSineTable[i * 0x10 + 0x100] >> 7)) * 2;
+        s->x = characterScreen->characterBaseXPos + (0x80 - (COS(i * 0x10) >> 7)) * 2;
     } else {
         s->x = characterScreen->characterBaseXPos;
     }
@@ -1345,8 +1345,8 @@ static void RenderCarouselScrollAnim(struct CharacterSelectionScreen *characterS
 
                 s = &characterScreen->carouselBlobs[temp2];
 
-                s->x = ((gSineTable[(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) + 0x100] * 0x5C) >> 0xE) + 10;
-                s->y = ((gSineTable[(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF)] * 0x5C) >> 0xE) + 0x50;
+                s->x = ((COS(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) * 0x5C) >> 0xE) + 10;
+                s->y = ((SIN(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) * 0x5C) >> 0xE) + 0x50;
                 DisplaySprite(s);
             }
         }
@@ -1358,8 +1358,8 @@ static void RenderCarouselScrollAnim(struct CharacterSelectionScreen *characterS
             if (temp3 != characterScreen->selectedCharacter || characterScreen->unk3C4 < 0xD) {
                 s = &characterScreen->carouselBlobs[temp3];
                 temp2 = ((temp + i * 0x66) + 4) & 0x3FF;
-                s->x = (gSineTable[temp2 + 0x100] * 0x5C >> 0xE) + 10;
-                s->y = (gSineTable[temp2] * 0x5C >> 0xE) + 0x50;
+                s->x = (COS(temp2) * 0x5C >> 0xE) + 10;
+                s->y = (SIN(temp2) * 0x5C >> 0xE) + 0x50;
                 DisplaySprite(s);
             }
         }
@@ -1375,8 +1375,8 @@ static void RenderCarouselScrollAnim(struct CharacterSelectionScreen *characterS
         s->prevVariant = -1;
 
         transform->rotation = 0;
-        transform->qScaleX = (gSineTable[(characterScreen->cursorAnimFrame * 0x10 + 0x100) & 0x3FF] >> 8) + 0xC0;
-        transform->qScaleY = (gSineTable[(characterScreen->cursorAnimFrame * 0x10 + 0x100) & 0x3FF] >> 8) + 0xC0;
+        transform->qScaleX = (COS((characterScreen->cursorAnimFrame * 0x10) & 0x3FF) >> 8) + 0xC0;
+        transform->qScaleY = (COS((characterScreen->cursorAnimFrame * 0x10) & 0x3FF) >> 8) + 0xC0;
         transform->x = s->x;
         transform->y = s->y;
 
@@ -1389,7 +1389,7 @@ static void RenderCarouselScrollAnim(struct CharacterSelectionScreen *characterS
     s = &characterScreen->characterSprite;
 
     if (b > 0) {
-        s->x = characterScreen->characterBaseXPos + (0x80 - (gSineTable[b * 0x10 + 0x100] >> 7)) * 2;
+        s->x = characterScreen->characterBaseXPos + (0x80 - (COS(b * 0x10) >> 7)) * 2;
         f = s->x;
         e = characterScreen->characterBaseXPos + (b * 0x12);
 
@@ -1513,8 +1513,8 @@ static void RenderUI(struct CharacterSelectionScreen *characterScreen)
 
                 s = &characterScreen->carouselBlobs[temp2];
 
-                s->x = ((gSineTable[(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) + 0x100] * 0x5C) >> 0xE) + 10;
-                s->y = ((gSineTable[(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF)] * 0x5C) >> 0xE) + 0x50;
+                s->x = ((COS(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) * 0x5C) >> 0xE) + 10;
+                s->y = ((SIN(((characterScreen->carouselPosition >> 8) + (i * 0x66) + 2) & 0x3FF) * 0x5C) >> 0xE) + 0x50;
                 DisplaySprite(s);
             }
         }
@@ -1526,8 +1526,8 @@ static void RenderUI(struct CharacterSelectionScreen *characterScreen)
             if (temp3 != characterScreen->selectedCharacter || characterScreen->unk3C4 < 0xD) {
                 s = &characterScreen->carouselBlobs[temp3];
                 temp2 = ((temp + i * 0x66) + 4) & 0x3FF;
-                s->x = (gSineTable[temp2 + 0x100] * 0x5C >> 0xE) + 10;
-                s->y = (gSineTable[temp2] * 0x5C >> 0xE) + 0x50;
+                s->x = (COS(temp2) * 0x5C >> 0xE) + 10;
+                s->y = (SIN(temp2) * 0x5C >> 0xE) + 0x50;
                 DisplaySprite(s);
             }
         }
@@ -1543,8 +1543,8 @@ static void RenderUI(struct CharacterSelectionScreen *characterScreen)
         s->prevVariant = -1;
 
         transform->rotation = 0;
-        transform->qScaleX = (gSineTable[(characterScreen->cursorAnimFrame * 0x10 + 0x100) & 0x3FF] >> 8) + 0xC0;
-        transform->qScaleY = (gSineTable[(characterScreen->cursorAnimFrame * 0x10 + 0x100) & 0x3FF] >> 8) + 0xC0;
+        transform->qScaleX = (COS((characterScreen->cursorAnimFrame * 0x10) & 0x3FF) >> 8) + 0xC0;
+        transform->qScaleY = (COS((characterScreen->cursorAnimFrame * 0x10) & 0x3FF) >> 8) + 0xC0;
         transform->x = s->x;
         transform->y = s->y;
 

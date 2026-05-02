@@ -453,8 +453,8 @@ static void sub_805D118(struct MultiplayerTeamPlayScreen *teamPlayScreen)
 
     u16 *unk1884 = gBgOffsetsHBlankPrimary;
     teamPlayScreen->unk314 = (teamPlayScreen->unk314 + 1) & 1023;
-    teamPlayScreen->unk310 += gSineTable[teamPlayScreen->unk314] >> 4;
-    teamPlayScreen->unk312 += gSineTable[teamPlayScreen->unk314 + 0x100] >> 4;
+    teamPlayScreen->unk310 += SIN(teamPlayScreen->unk314) >> 4;
+    teamPlayScreen->unk312 += COS(teamPlayScreen->unk314) >> 4;
 
     unk310 = teamPlayScreen->unk310 >> 8;
     unk312 = teamPlayScreen->unk312 >> 8;
@@ -464,8 +464,8 @@ static void sub_805D118(struct MultiplayerTeamPlayScreen *teamPlayScreen)
     gHBlankCopyTarget = (void *)REG_ADDR_BG3HOFS;
 
     for (i = 0; i < 160; i++) {
-        *unk1884++ = (gSineTable[(gFrameCount + i * 4) & 1023] >> 0xB) + unk310;
-        *unk1884++ = (gSineTable[((gFrameCount + i * 2) & 1023) + 0x100] >> 0xB) + unk312;
+        *unk1884++ = (SIN((gFrameCount + i * 4) & 1023) >> 0xB) + unk310;
+        *unk1884++ = (COS((gFrameCount + i * 2) & 1023) >> 0xB) + unk312;
     }
 }
 

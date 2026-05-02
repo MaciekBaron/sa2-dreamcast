@@ -766,8 +766,8 @@ static void Task_ScrollToPreviousLevelAnim(void)
 
     ScrollInZoneName(zoneName, 16);
 
-    coursesScreen->avatarTargetX += gSineTable[sZoneMapPathReverseAngles[coursesScreen->currentCourse] + 0x100] >> 5;
-    coursesScreen->avatarTargetY += gSineTable[sZoneMapPathReverseAngles[coursesScreen->currentCourse]] >> 5;
+    coursesScreen->avatarTargetX += COS(sZoneMapPathReverseAngles[coursesScreen->currentCourse]) >> 5;
+    coursesScreen->avatarTargetY += SIN(sZoneMapPathReverseAngles[coursesScreen->currentCourse]) >> 5;
 
     if (coursesScreen->avatarTargetX < (sZoneMapCameraTargets[coursesScreen->currentCourse][0] * UNITS_PER_PIXEL)) {
         coursesScreen->avatarTargetX = sZoneMapCameraTargets[coursesScreen->currentCourse][0] * UNITS_PER_PIXEL;
@@ -805,8 +805,8 @@ static void Task_ScrollToNextLevelAnim(void)
 
     ScrollInZoneName(zoneName, 16);
 
-    coursesScreen->avatarTargetX += gSineTable[sZoneMapPathForwardAngles[coursesScreen->currentCourse] + 0x100] >> 5;
-    coursesScreen->avatarTargetY += gSineTable[sZoneMapPathForwardAngles[coursesScreen->currentCourse]] >> 5;
+    coursesScreen->avatarTargetX += COS(sZoneMapPathForwardAngles[coursesScreen->currentCourse]) >> 5;
+    coursesScreen->avatarTargetY += SIN(sZoneMapPathForwardAngles[coursesScreen->currentCourse]) >> 5;
 
     if (coursesScreen->avatarTargetX > (sZoneMapCameraTargets[coursesScreen->currentCourse][0] * UNITS_PER_PIXEL)) {
         coursesScreen->avatarTargetX = sZoneMapCameraTargets[coursesScreen->currentCourse][0] * UNITS_PER_PIXEL;
@@ -859,8 +859,8 @@ static void Task_UnlockCutSceneScrollToNextCourseAnim(void)
 
     ScrollInZoneName(zoneName, 16);
 
-    coursesScreen->avatarTargetX += gSineTable[sZoneMapPathForwardAngles[coursesScreen->currentCourse] + 0x100] >> 6;
-    coursesScreen->avatarTargetY += gSineTable[sZoneMapPathForwardAngles[coursesScreen->currentCourse]] >> 6;
+    coursesScreen->avatarTargetX += COS(sZoneMapPathForwardAngles[coursesScreen->currentCourse]) >> 6;
+    coursesScreen->avatarTargetY += SIN(sZoneMapPathForwardAngles[coursesScreen->currentCourse]) >> 6;
 
     if (coursesScreen->avatarTargetX > (sZoneMapCameraTargets[coursesScreen->currentCourse][0] * UNITS_PER_PIXEL)) {
         coursesScreen->avatarTargetX = sZoneMapCameraTargets[coursesScreen->currentCourse][0] * UNITS_PER_PIXEL;

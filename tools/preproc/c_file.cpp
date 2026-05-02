@@ -42,6 +42,13 @@
     (((b) / 8) << 10)                  \
 )
 
+// DC PM_RGB555: B in bits 0-4, G in 5-9, R in 10-14
+#define RGB888_TO_RGB555(r, g, b) (    \
+    (((b) / 8) << 0) |                 \
+    (((g) / 8) << 5) |                 \
+    (((r) / 8) << 10)                  \
+)
+
 CFile::CFile(std::string filename) : m_filename(filename)
 {
     if (filename == "-") {
@@ -99,7 +106,7 @@ CFile::~CFile()
     delete[] m_buffer;
 }
 
-void CFile::Preproc(bool fullRGBA)
+void CFile::Preproc(bool fullRGBA, bool dcMode)
 {
     char stringChar = 0;
 
@@ -131,7 +138,7 @@ void CFile::Preproc(bool fullRGBA)
         {
             TryConvertString();
             TryConvertIncbin();
-            TryConvertPalette(fullRGBA);
+            TryConvertPalette(fullRGBA, dcMode);
 
             if (m_pos >= m_size)
                 break;
@@ -317,7 +324,7 @@ int ExtractData(const std::unique_ptr<unsigned char[]>& buffer, int offset, int 
     }
 }
 
-void CFile::TryConvertPalette(bool fullRGBA)
+void CFile::TryConvertPalette(bool fullRGBA, bool dcMode)
 {
     std::string ident = "INCPAL";
     if(!CheckIdentifier(ident))
@@ -390,8 +397,23 @@ void CFile::TryConvertPalette(bool fullRGBA)
                     (palette.colors[colorIndex].blue << 16) |
                     (0xFF << 24)
                 );
-                
+
                 std::printf("0x%08X", color);
+
+                if(colorIndex + 1 < palette.numColors) {
+                    std::printf(", ");
+                }
+            }
+        } else if(dcMode) {
+            // output DC PM_RGB555 palette (B in bits 0-4, G in 5-9, R in 10-14)
+            for(int colorIndex = 0; colorIndex < palette.numColors; colorIndex++)
+            {
+                uint16_t color = RGB888_TO_RGB555(
+                    palette.colors[colorIndex].red,
+                    palette.colors[colorIndex].green,
+                    palette.colors[colorIndex].blue
+                );
+                std::printf("0x%04X", color);
 
                 if(colorIndex + 1 < palette.numColors) {
                     std::printf(", ");

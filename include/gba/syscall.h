@@ -63,9 +63,15 @@ s32 ModArm(s32 denom, s32 num);
 // Also it is VERY important to also cast 'denom' to s32 on 64bit architectures,
 // otherwise 'num' might be interpreted as a s64, without being properly cast as one,
 // leading to a signed s32 value getting divided like an unsigned one.
+#ifdef __DREAMCAST__
+// SH4 integer divide is ~36 cycles; FPU fdiv is ~11 cycles
+#define Div(num, denom)    ({((denom) != 0) ? (s32)((float)(s32)(num) / (float)(s32)(denom)) : 0;})
+#define DivArm(denom, num) ({((denom) != 0) ? (s32)((float)(s32)(num) / (float)(s32)(denom)) : 0;})
+#else
 #define Div(num, denom)    ({((denom) != 0) ? ((s32)(num) / (s32)(denom)) : 0;})
-#define Mod(num, denom)    ({((denom) != 0) ? ((s32)(num) % (s32)(denom)) : 0;})
 #define DivArm(denom, num) ({((denom) != 0) ? ((s32)(num) / (s32)(denom)) : 0;})
+#endif
+#define Mod(num, denom)    ({((denom) != 0) ? ((s32)(num) % (s32)(denom)) : 0;})
 #define ModArm(denom, num) ({((denom) != 0) ? ((s32)(num) % (s32)(denom)) : 0;})
 #endif
 

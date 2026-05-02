@@ -40,6 +40,10 @@ else ifeq ($(CPU_ARCH),i386)
     TOOLCHAIN := /usr/x86_64-w64-mingw32/
     PREFIX := x86_64-w64-mingw32-
   endif
+else ifeq ($(CPU_ARCH),sh4)
+  PREFIX := sh-elf-
+  CC := kos-cc
+	ASFLAGS += -little
 else ifeq ($(PLATFORM),sdl_psp)
   PSPDEV    ?= $(HOME)/pspdev
   PSPSDK    := $(PSPDEV)/psp/sdk
@@ -111,7 +115,7 @@ ifeq ($(PLATFORM),gba)
 endif
 endif
 
-ARFLAGS := rc 
+ARFLAGS := rc
 
 SYSCALLS := IntrWait \
             RegisterRamReset \

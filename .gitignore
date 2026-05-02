@@ -59,6 +59,7 @@ Temporary Items
 *.elf
 *.map
 *.bin
+*.cdi
 
 *.a
 

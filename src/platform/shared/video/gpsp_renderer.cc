@@ -48,7 +48,12 @@ extern "C" {
 
 #define convert_palette(value) (value & 0x7FFF)
 
+#if defined(__DREAMCAST__)
+#include <sh4zam/shz_mem.h>
+#endif
+
 u16 *gba_screen_pixels = NULL;
+
 
 #if ENABLE_VRAM_VIEW
 uint8_t vram_pal_id_buffer[(VRAM_VIEW_WIDTH / TILE_WIDTH) * (VRAM_VIEW_HEIGHT / TILE_WIDTH)];
@@ -291,8 +296,15 @@ static inline void render_tile_Nbpp(u32 bg_comb, u32 px_comb, dtype *dest_ptr, u
         for (u32 j = 0; j < 2; j++) {
             u32 tilepix = eswap32(((u32 *)tile_ptr)[hflip ? 1 - j : j]);
             if (tilepix) {
+#if defined(__DREAMCAST__)
+                u32 tp = tilepix;
+#endif
                 for (u32 i = 0; i < 4; i++, dest_ptr++) {
+#if defined(__DREAMCAST__)
+                    u8 pval = hflip ? (tp >> 24) : (u8)tp;
+#else
                     u8 pval = hflip ? (tilepix >> (24 - i * 8)) : (tilepix >> (i * 8));
+#endif
                     if (pval) {
                         if (rdtype == FULLCOLOR)
                             *dest_ptr = paltbl[pval];
@@ -303,6 +315,9 @@ static inline void render_tile_Nbpp(u32 bg_comb, u32 px_comb, dtype *dest_ptr, u
                     } else if (isbase) {
                         *dest_ptr = (rdtype == FULLCOLOR) ? bgcolor : 0 | bg_comb;
                     }
+#if defined(__DREAMCAST__)
+                    if (hflip) tp <<= 8; else tp >>= 8;
+#endif
                 }
             } else {
                 for (u32 i = 0; i < 4; i++, dest_ptr++)
@@ -316,8 +331,15 @@ static inline void render_tile_Nbpp(u32 bg_comb, u32 px_comb, dtype *dest_ptr, u
             u16 tilepal = (tile >> 12) << 4;
             u16 pxflg = px_comb | tilepal;
             const u16 *subpal = &paltbl[tilepal];
+#if defined(__DREAMCAST__)
+            u32 tp = tilepix;
+#endif
             for (u32 i = 0; i < 8; i++, dest_ptr++) {
+#if defined(__DREAMCAST__)
+                u8 pval = (hflip ? (tp >> 28) : tp) & 0xF;
+#else
                 u8 pval = (hflip ? (tilepix >> ((7 - i) * 4)) : (tilepix >> (i * 4))) & 0xF;
+#endif
                 if (pval) {
                     if (rdtype == FULLCOLOR)
                         *dest_ptr = subpal[pval];
@@ -328,6 +350,9 @@ static inline void render_tile_Nbpp(u32 bg_comb, u32 px_comb, dtype *dest_ptr, u
                 } else if (isbase) {
                     *dest_ptr = (rdtype == FULLCOLOR) ? bgcolor : 0 | bg_comb;
                 }
+#if defined(__DREAMCAST__)
+                if (hflip) tp <<= 4; else tp >>= 4;
+#endif
             }
         } else if (isbase) {
             // In this case we simply fill the pixels with background pixels
@@ -992,8 +1017,8 @@ static const u8 obj_dim_table[3][4][2] = { { { 8, 8 }, { 16, 16 }, { 32, 32 }, {
                                            { { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } } };
 
 static u8 obj_priority_list[5][DISPLAY_HEIGHT][128];
-static u8 obj_priority_count[5][DISPLAY_HEIGHT];
-static u8 obj_alpha_count[DISPLAY_HEIGHT];
+static u8 obj_priority_count[5][DISPLAY_HEIGHT] __attribute__((aligned(8)));
+static u8 obj_alpha_count[DISPLAY_HEIGHT] __attribute__((aligned(8)));
 
 typedef struct {
     s32 obj_x, obj_y;
@@ -1070,8 +1095,15 @@ static inline void render_obj_tile_Nbpp(u32 px_comb, dsttype *dest_ptr, u32 tile
         for (u32 j = 0; j < 2; j++) {
             u32 tilepix = eswap32(((u32 *)tile_ptr)[hflip ? 1 - j : j]);
             if (tilepix) {
+#if defined(__DREAMCAST__)
+                u32 tp = tilepix;
+#endif
                 for (u32 i = 0; i < 4; i++, dest_ptr++) {
+#if defined(__DREAMCAST__)
+                    u8 pval = hflip ? (tp >> 24) : (u8)tp;
+#else
                     u8 pval = hflip ? (tilepix >> (24 - i * 8)) : (tilepix >> (i * 8));
+#endif
                     if (pval) {
                         if (rdtype == FULLCOLOR)
                             *dest_ptr = pal[pval];
@@ -1085,6 +1117,9 @@ static inline void render_obj_tile_Nbpp(u32 px_comb, dsttype *dest_ptr, u32 tile
                         } else if (rdtype == PIXCOPY)
                             *dest_ptr = dest_ptr[DISPLAY_WIDTH];
                     }
+#if defined(__DREAMCAST__)
+                    if (hflip) tp <<= 8; else tp >>= 8;
+#endif
                 }
             } else
                 dest_ptr += 4;
@@ -1095,8 +1130,15 @@ static inline void render_obj_tile_Nbpp(u32 px_comb, dsttype *dest_ptr, u32 tile
 #endif
         u32 tilepix = eswap32(*(u32 *)tile_ptr);
         if (tilepix) { // Can skip all pixels if the row is just transparent
+#if defined(__DREAMCAST__)
+            u32 tp = tilepix;
+#endif
             for (u32 i = 0; i < 8; i++, dest_ptr++) {
+#if defined(__DREAMCAST__)
+                u8 pval = (hflip ? (tp >> 28) : tp) & 0xF;
+#else
                 u8 pval = (hflip ? (tilepix >> ((7 - i) * 4)) : (tilepix >> (i * 4))) & 0xF;
+#endif
                 const u16 *subpal = &pal[palette];
                 if (pval) {
                     if (rdtype == FULLCOLOR)
@@ -1111,6 +1153,9 @@ static inline void render_obj_tile_Nbpp(u32 px_comb, dsttype *dest_ptr, u32 tile
                     } else if (rdtype == PIXCOPY)
                         *dest_ptr = dest_ptr[DISPLAY_WIDTH];
                 }
+#if defined(__DREAMCAST__)
+                if (hflip) tp <<= 4; else tp >>= 4;
+#endif
             }
         }
     }
@@ -1525,14 +1570,20 @@ static void order_obj(u32 video_mode)
 {
     u32 obj_num;
     u32 row;
-    u16 rend_cycles[DISPLAY_HEIGHT];
+    u16 rend_cycles[DISPLAY_HEIGHT] __attribute__((aligned(8)));
 
     bool hblank_free = read_ioreg(REG_ADDR_DISPCNT) & 0x20;
     u16 max_rend_cycles = !sprite_limit ? REND_CYC_MAX : hblank_free ? REND_CYC_REDUCED : REND_CYC_SCANLINE;
 
+#ifdef __DREAMCAST__
+    shz_memset8(obj_priority_count, 0, sizeof(obj_priority_count));
+    shz_memset8(obj_alpha_count, 0, sizeof(obj_alpha_count));
+    shz_memset8(rend_cycles, 0, sizeof(rend_cycles));
+#else
     memset(obj_priority_count, 0, sizeof(obj_priority_count));
     memset(obj_alpha_count, 0, sizeof(obj_alpha_count));
     memset(rend_cycles, 0, sizeof(rend_cycles));
+#endif
 
     for (obj_num = 0; obj_num < 128; obj_num++) {
         const OamData *oam_data = (OamData *)&OAM[obj_num * OAM_DATA_SIZE_AFFINE];
@@ -1779,6 +1830,22 @@ template <rendtype rdmode, typename dsttype> void fill_line_background(u32 start
 {
     dsttype bgcol = PLTT[0];
     u16 bg_comb = color_flags(5);
+#if defined(__DREAMCAST__)
+    if (sizeof(dsttype) == 2) {
+        u16 fillval = (rdmode == FULLCOLOR) ? (u16)bgcol : (u16)bg_comb;
+        u32 fill32 = fillval | ((u32)fillval << 16);
+        // Write one pixel first if start address is not 4-byte aligned
+        if ((start < end) && ((uintptr_t)(&scanline[start]) & 2))
+            scanline[start++] = fillval;
+        u32 count = end - start;
+        u32 *dst32 = (u32 *)(&scanline[start]);
+        for (u32 i = count >> 1; i; i--)
+            *dst32++ = fill32;
+        if (count & 1)
+            scanline[end - 1] = fillval;
+        return;
+    }
+#endif
     while (start < end)
         if (rdmode == FULLCOLOR)
             scanline[start++] = bgcol;
@@ -1812,8 +1879,22 @@ static void render_backdrop(u32 start, u32 end, u16 *scanline)
     }
 
     // Fill the line with that color
+#if defined(__DREAMCAST__)
+    {
+        u32 fill32 = pixcol | ((u32)pixcol << 16);
+        if ((start < end) && ((uintptr_t)(&scanline[start]) & 2))
+            scanline[start++] = pixcol;
+        u32 count = end - start;
+        u32 *dst32 = (u32 *)(&scanline[start]);
+        for (u32 i = count >> 1; i; i--)
+            *dst32++ = fill32;
+        if (count & 1)
+            scanline[end - 1] = pixcol;
+    }
+#else
     while (start < end)
         scanline[start++] = pixcol;
+#endif
 }
 
 // Renders all the available and enabled layers (in tiled mode).

@@ -110,7 +110,7 @@ NONMATCH("asm/non_matching/game/shared/stage/Task_SpotlightBeamTask.inc", void T
             var_r1_2 = 0x100 - temp_r5;
         }
         temp_r1_4 = var_r1_2 & 0x3FF;
-        var_r0_2 = Div(((s32)((u16)gSineTable[temp_r1_4] << 0x10) >> 0x16) << 8, (s32)((u16)gSineTable[temp_r1_4 + 0x100] << 0x10) >> 0x16);
+        var_r0_2 = Div(SIN_24_8(temp_r1_4) << 8, COS_24_8(temp_r1_4));
         var_r1 = DISPLAY_WIDTH - beam->unk6;
     block_16:
         sp10.unk2 = (s16)((u16)beam->unk8 - ((s32)((s16)var_r0_2 * var_r1) >> 8));
@@ -121,14 +121,12 @@ NONMATCH("asm/non_matching/game/shared/stage/Task_SpotlightBeamTask.inc", void T
     sp8.unk1 = sp10.unk2;
     sp8.unk2 = (u8)((u8)beam->unk6
                     - ((s32)((beam->unk8 - DISPLAY_HEIGHT)
-                             * (s16)Div(((s32)((u16)gSineTable[temp_r5] << 0x10) >> 0x16) << 8,
-                                        (s32)((u16)gSineTable[temp_r5 + 0x100] << 0x10) >> 0x16))
+                             * (s16)Div(SIN_24_8(temp_r5) << 8, COS_24_8(temp_r5)))
                        >> 8));
     sp8.unk3 = DISPLAY_HEIGHT;
     temp_r5_2 = (0x400 - ((u16)beam->unk0 - beam->unkB)) & 0x3FF;
     temp_r0_5 = ((s32)(beam->unk8
-                       * (s16)Div(((s32)((u16)gSineTable[temp_r5_2] << 0x10) >> 0x16) << 8,
-                                  (s32)((u16)gSineTable[temp_r5_2 + 0x100] << 0x10) >> 0x16))
+                       * (s16)Div(SIN_24_8(temp_r5_2) << 8, COS_24_8(temp_r5_2)))
                  >> 8)
         + (u16)beam->unk6;
     sp14.unk0 = temp_r0_5;
@@ -142,8 +140,7 @@ NONMATCH("asm/non_matching/game/shared/stage/Task_SpotlightBeamTask.inc", void T
         }
         temp_r1_5 = var_r1_3 & 0x3FF;
         sp14.unk2 = (s16)((u16)beam->unk8
-                          - ((s32)((s16)Div(((s32)((u16)gSineTable[temp_r1_5] << 0x10) >> 0x16) << 8,
-                                            (s32)((u16)gSineTable[temp_r1_5 + 0x100] << 0x10) >> 0x16)
+                          - ((s32)((s16)Div(SIN_24_8(temp_r1_5) << 8, COS_24_8(temp_r1_5))
                                    * beam->unk6)
                              >> 8));
     } else if ((s32)temp_r0_6 > (DISPLAY_WIDTH - 1)) {
@@ -155,8 +152,7 @@ NONMATCH("asm/non_matching/game/shared/stage/Task_SpotlightBeamTask.inc", void T
         }
         temp_r1_6 = var_r1_4 & 0x3FF;
         sp14.unk2 = (s16)((u16)beam->unk8
-                          - ((s32)((s16)Div(((s32)((u16)gSineTable[temp_r1_6] << 0x10) >> 0x16) << 8,
-                                            (s32)((u16)gSineTable[temp_r1_6 + 0x100] << 0x10) >> 0x16)
+                          - ((s32)((s16)Div(SIN_24_8(temp_r1_6) << 8, COS_24_8(temp_r1_6))
                                    * (DISPLAY_WIDTH - beam->unk6))
                              >> 8));
     } else {
@@ -165,8 +161,7 @@ NONMATCH("asm/non_matching/game/shared/stage/Task_SpotlightBeamTask.inc", void T
     sp8.unk4 = sp14.unk0;
     sp8.unk5 = sp14.unk2;
     sp8.unk6 = (u8)(((s32)((beam->unk8 - DISPLAY_HEIGHT)
-                           * (s16)Div(((s32)((u16)gSineTable[temp_r5_2] << 0x10) >> 0x16) << 8,
-                                      (s32)((u16)gSineTable[temp_r5_2 + 0x100] << 0x10) >> 0x16))
+                           * (s16)Div(SIN_24_8(temp_r5_2) << 8, COS_24_8(temp_r5_2)))
                      >> 8)
                     + (u8)beam->unk6);
     sp8.unk7 = DISPLAY_HEIGHT;

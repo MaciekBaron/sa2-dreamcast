@@ -24,6 +24,10 @@
 #include "constants/sa2/songs.h"
 #include "constants/sa2/zones.h"
 
+#ifdef __DREAMCAST__
+#include "platform/dc/dc_rumble.h"
+#endif
+
 #define ITEM_DURATION_INVINCIBILITY TIME(0, 20)
 #define ITEM_DURATION_SPEED_UP      TIME(0, 20)
 
@@ -147,6 +151,9 @@ void BreakItemBox(Entity_ItemBox *itembox)
     }
 
     m4aSongNumStart(SE_ITEM_BOX_2);
+#ifdef __DREAMCAST__
+    Platform_Rumble(RUMBLE_MONITOR_BREAK);
+#endif
 
     CreateDustCloud(itembox->x, itembox->y);
 

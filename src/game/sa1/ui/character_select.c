@@ -959,7 +959,7 @@ void Task_805ACD8()
     } else {
         if ((s32)temp_r0 > 0xC) {
             temp_r4 = temp_r0 - 0xD;
-            strc44->overB.unkC = (u16)(0x38 - ((s32)((u16)gSineTable[temp_r4 * (Div(temp_r4, 10) + 0x11)] << 0x10) >> 0x18));
+            strc44->overB.unkC = (u16)(0x38 - (SIN(temp_r4 * (Div(temp_r4, 10) + 0x11)) >> 8));
             strc44->unk3C = strc44->unk3C - 0xB4;
         } else if ((s32)temp_r0 > 9) {
             strc44->overB.qUnkA = 0;

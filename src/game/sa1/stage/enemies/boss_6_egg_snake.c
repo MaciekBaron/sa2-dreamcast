@@ -346,7 +346,7 @@ NONMATCH("asm/non_matching/game/sa1/stage/enemies/boss_6__Task_EggSnakeInit.inc"
         sub_8033878();
         sub_803330C();
     }
-    var_r2 = gSineTable[boss->unkA0];
+    var_r2 = SIN(boss->unkA0);
     var_r2 = (var_r2 * 15) >> 0xB;
     worldX = TO_WORLD_POS(boss->base.meX, boss->base.regionX) + I(boss->qUnk78) + var_r2;
     temp_r2 = (var_r2 + 0x90);
@@ -431,7 +431,7 @@ NONMATCH("asm/non_matching/game/sa1/stage/enemies/boss_6__Task_8032370.inc", voi
     boss->unkA2 += boss->unkA4;
     boss->unkA0 = (boss->unkA0 - I(boss->unkA2));
     boss->unkA0 &= 0x3FF;
-    temp_r7 = gSineTable[boss->unkA0];
+    temp_r7 = SIN(boss->unkA0);
     temp_r7 = (s32)(temp_r7 * 15) >> 11;
     worldX = (TO_WORLD_POS(boss->base.meX, boss->base.regionX) + I(boss->qUnk78) + temp_r7);
     temp_r3_2 = temp_r7 + 0x80;

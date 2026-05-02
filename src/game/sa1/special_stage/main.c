@@ -1398,7 +1398,7 @@ void Task_802AE40(void)
     strc5690->unk42 = 0;
     strc5690->unk44 = 0;
     strc5690->unk12 = ((u16)strc5690->unk12 + 0x10) & 0x3FF;
-    strc5690->unk10 = (s16)((s32)((u16)gSineTable[strc5690->unk12] << 0x10) >> 0x1A);
+    strc5690->unk10 = (s16)(SIN(strc5690->unk12) >> 10);
 
     if (2 & strc5690->unk29) {
         strc5690->unk20 = -Q(1);

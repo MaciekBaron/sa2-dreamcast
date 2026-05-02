@@ -31,7 +31,7 @@ void CreateStageBg_Zone4(void)
 
 // Software renderer for these devices are too slow
 // to handle these spotlights
-#if !defined(__PS2__) && !defined(__PSP__)
+#if !defined(__PS2__) && !defined(__PSP__) && !defined(__DREAMCAST__)
     if (IS_SINGLE_PLAYER) {
         CreateSpotlightsManager();
     }

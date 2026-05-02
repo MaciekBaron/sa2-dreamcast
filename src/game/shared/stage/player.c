@@ -25,6 +25,10 @@
 #include "game/shared/parameters/bosses.h"
 #include "game/shared/parameters/characters.h"
 
+#ifdef __DREAMCAST__
+#include "platform/dc/dc_rumble.h"
+#endif
+
 #if (GAME == GAME_SA1)
 #include "game/sa1/save.h"
 #include "game/sa1/stage/some_task_manager.h"
@@ -3685,6 +3689,9 @@ bool32 Player_TrySpindash(Player *p)
 
             m4aSongNumStart(SE_SPINDASH_RELEASE);
             p->charState = CHARSTATE_SPINATTACK;
+#ifdef __DREAMCAST__
+            Platform_Rumble(RUMBLE_SPINDASH_RELEASE);
+#endif
         } else {
             s16 qNewAccel = p->qSpindashAccel;
 
@@ -3717,6 +3724,9 @@ bool32 Player_TrySpindash(Player *p)
 
                 qNewAccel += Q(2.0);
                 qNewAccel = MAX(qNewAccel, Q(8.0));
+#ifdef __DREAMCAST__
+                Platform_Rumble(RUMBLE_SPINDASH_CHARGE);
+#endif
             }
             p->qSpindashAccel = qNewAccel;
         }
@@ -7227,6 +7237,9 @@ void Player_Spindash(Player *p)
         gPlayer.callback = Player_SpinAttack;
 
         m4aSongNumStart(SE_SPIN_DASH_RELEASE);
+#ifdef __DREAMCAST__
+        Platform_Rumble(RUMBLE_SPINDASH_RELEASE);
+#endif
     } else {
         s16 pitch = p->qSpindashAccel;
 
@@ -7250,6 +7263,9 @@ void Player_Spindash(Player *p)
 
             p->variant = 1;
             p->unk6C = TRUE;
+#ifdef __DREAMCAST__
+            Platform_Rumble(RUMBLE_SPINDASH_CHARGE);
+#endif
         }
         p->qSpindashAccel = pitch;
 
@@ -7759,6 +7775,9 @@ void Player_InitPipeExit(Player *p)
 void Player_InitPropellorSpring(Player *p)
 {
     Player_TransitionCancelFlyingAndBoost(p);
+#ifdef __DREAMCAST__
+    Platform_Rumble(RUMBLE_SPRING);
+#endif
 
     p->moveState &= ~MOVESTATE_SPIN_ATTACK;
 
@@ -8583,6 +8602,9 @@ void Player_TouchNormalSpring(Player *p)
     u8 u6E = p->unk6E;
     u8 r5 = (u6E >> 4);
     u8 r6 = u6E % ARRAY_COUNT(sSpringAccelY);
+#ifdef __DREAMCAST__
+    Platform_Rumble(RUMBLE_SPRING);
+#endif
 #ifndef COLLECT_RINGS_ROM
     Player_TransitionCancelFlyingAndBoost(p);
 #else

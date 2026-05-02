@@ -13,6 +13,10 @@
 #include "constants/sa2/player_transitions.h"
 #include "constants/sa2/songs.h"
 
+#ifdef __DREAMCAST__
+#include "platform/dc/dc_rumble.h"
+#endif
+
 typedef struct {
     /* 0x0 */ SpriteBase base;
     /* 0xA */ Sprite s;
@@ -89,6 +93,9 @@ static void Task_BouncyBarIdle(void)
 
         gCurTask->main = Task_BouncyBarLaunch;
         gPlayer.moveState |= MOVESTATE_IA_OVERRIDE;
+#ifdef __DREAMCAST__
+        Platform_Rumble(RUMBLE_BOUNCY_BAR);
+#endif
 
         bar->landingSpeed = 2 - bar->landingSpeed;
         s->graphics.anim = SA2_ANIM_BOUNCY_BAR;

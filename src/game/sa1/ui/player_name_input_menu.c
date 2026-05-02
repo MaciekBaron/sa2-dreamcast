@@ -557,7 +557,7 @@ NONMATCH("asm/non_matching/game/sa1/ui/player_name_input_menu__sub_8058830.inc",
         var_r0_5 = TASK_GET_MEMBER(PlayerNameMenu, gCurTask, s16, unk30) - 0x17;
     }
 
-    var_r7_2 = 31 - (((u16)gSineTable[(((var_r0_5 << 5) / 23) << 5) / 60U] << 0x10) >> 0x17);
+    var_r7_2 = 31 - (SIN((((var_r0_5 << 5) / 23) << 5) / 60U) >> 7);
     if (var_r7_2 > 31) {
         var_r7_2 = 31;
     }

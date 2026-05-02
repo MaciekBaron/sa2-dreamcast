@@ -4,6 +4,11 @@
 #if CPU_ARCH_X86
 #include <immintrin.h>
 #endif
+#ifdef __DREAMCAST__
+#include <sh4zam/shz_scalar.h>
+#include <sh4zam/shz_trig.h>
+#include <sh4zam/shz_mem.h>
+#endif
 #include "gba/types.h"
 #include "gba/multiboot.h"
 #include "gba/io_reg.h"
@@ -20,35 +25,53 @@ void CpuSet(const void *inSrc, void *inDest, u32 control)
     u32 word_count = control & 0x1FFFFF;
 
     if (control & CPU_SET_32BIT) {
+#ifdef __DREAMCAST__
+        typedef u32 __attribute__((may_alias, aligned(1))) u32_ua;
+        if (control & CPU_SET_SRC_FIXED) {
+            u32 value = *(const u32_ua *)inSrc;
+            u32_ua *dest = (u32_ua *)inDest;
+            u32_ua *target = dest + word_count;
+            while (dest < target)
+                *dest++ = value;
+        } else {
+            shz_memcpy(inDest, inSrc, word_count * sizeof(u32));
+        }
+#else
         u32 *src = (u32 *)inSrc;
         u32 *dest = (u32 *)inDest;
-
         u32 *target = &dest[word_count];
-
         if (control & CPU_SET_SRC_FIXED) {
-            while (dest < target) {
+            while (dest < target)
                 *dest++ = *src;
-            }
         } else {
-            while (dest < target) {
+            while (dest < target)
                 *dest++ = *src++;
-            }
         }
+#endif
     } else {
+#ifdef __DREAMCAST__
+        typedef u16 __attribute__((may_alias, aligned(1))) u16_ua;
+        if (control & CPU_SET_SRC_FIXED) {
+            u16 value = *(const u16_ua *)inSrc;
+            u16_ua *dest = (u16_ua *)inDest;
+            u16_ua *target = dest + word_count;
+            while (dest < target)
+                *dest++ = value;
+        } else {
+            shz_memcpy(inDest, inSrc, word_count * sizeof(u16));
+        }
+#else
         u16 *src = (u16 *)inSrc;
         u16 *dest = (u16 *)inDest;
-
         u16 *target = &dest[word_count];
-
         if (control & CPU_SET_SRC_FIXED) {
-            while (dest < target) {
+            while (dest < target)
                 *dest++ = *src;
-            }
         } else {
-            while (dest < target) {
+            while (dest < target)
                 *dest++ = *src++;
-            }
         }
+#endif
     }
 }
 #endif
@@ -56,12 +79,25 @@ void CpuSet(const void *inSrc, void *inDest, u32 control)
 #if L_CpuFastSet
 static uint32_t CPUReadMemory(const void *src)
 {
+#ifdef __DREAMCAST__
+    typedef uint32_t __attribute__((may_alias, aligned(1))) u32_ua;
+    return *(const u32_ua *)src;
+#else
     uint32_t val;
     memcpy(&val, src, sizeof(val));
     return val;
+#endif
 }
 
-static void CPUWriteMemory(void *dest, uint32_t val) { memcpy(dest, &val, sizeof(val)); }
+static void CPUWriteMemory(void *dest, uint32_t val)
+{
+#ifdef __DREAMCAST__
+    typedef uint32_t __attribute__((may_alias, aligned(1))) u32_ua;
+    *(u32_ua *)dest = val;
+#else
+    memcpy(dest, &val, sizeof(val));
+#endif
+}
 
 void CpuFastSet(const void *inSrc, void *inDest, u32 control)
 {
@@ -96,19 +132,24 @@ void CpuFastSet(const void *inSrc, void *inDest, u32 control)
             src += 4;
         }
 #else
-    int count = control & 0x1FFFFF;
+    int count = (control & 0x1FFFFF);
+    count = (count + 7) & ~7; // CpuFastSet always transfers in 8-word (32-byte) chunks
 
+#ifdef __DREAMCAST__
+    if ((control >> 24) & 1) {
+        uint32_t value = CPUReadMemory(inSrc);
+        uint64_t fill64 = ((uint64_t)value << 32) | value;
+        shz_memset8(inDest, fill64, (size_t)count * 4);
+    } else {
+        shz_memcpy(inDest, inSrc, (size_t)count * 4);
+    }
+#else
     const u8 *source = inSrc;
     u8 *dest = inDest;
 
-    // source = (u8 *)((uint32_t )source & ~3);
-    // dest = (u8 *)((uint32_t )dest & ~3);
-
-    // fill?
     if ((control >> 24) & 1) {
         uint32_t value = CPUReadMemory(source);
         while (count > 0) {
-            // BIOS always transfers 32 bytes at a time
             for (int i = 0; i < 8; i++) {
                 CPUWriteMemory(dest, value);
                 dest += 4;
@@ -116,9 +157,7 @@ void CpuFastSet(const void *inSrc, void *inDest, u32 control)
             count -= 8;
         }
     } else {
-        // copy
         while (count > 0) {
-            // BIOS always transfers 32 bytes at a time
             for (int i = 0; i < 8; i++) {
                 uint32_t value = CPUReadMemory(source);
                 CPUWriteMemory(dest, value);
@@ -128,6 +167,7 @@ void CpuFastSet(const void *inSrc, void *inDest, u32 control)
             count -= 8;
         }
     }
+#endif
 #endif
 }
 #endif
@@ -168,24 +208,44 @@ void RegisterRamReset(u32 flags)
     REG_DISPCNT = DISPCNT_FORCED_BLANK;
 
     if (flags & RESET_EWRAM) {
+#ifdef __DREAMCAST__
+        shz_memset8(EWRAM_START, 0, EWRAM_SIZE);
+#else
         memset(EWRAM_START, 0, EWRAM_SIZE);
+#endif
     }
 
     if (flags & RESET_IWRAM) {
         // NOTE: IWRAM_SIZE = 0x7E00!
+#ifdef __DREAMCAST__
+        shz_memset8(IWRAM_START, 0, IWRAM_SIZE);
+#else
         memset(IWRAM_START, 0, IWRAM_SIZE);
+#endif
     }
 
     if (flags & RESET_PALETTE) {
+#ifdef __DREAMCAST__
+        shz_memset8(PLTT, 0, PLTT_SIZE);
+#else
         memset(PLTT, 0, PLTT_SIZE);
+#endif
     }
 
     if (flags & RESET_VRAM) {
+#ifdef __DREAMCAST__
+        shz_memset8(VRAM, 0, VRAM_SIZE);
+#else
         memset(VRAM, 0, VRAM_SIZE);
+#endif
     }
 
     if (flags & RESET_OAM) {
+#ifdef __DREAMCAST__
+        shz_memset8(OAM, 0, OAM_SIZE);
+#else
         memset(OAM, 0, OAM_SIZE);
+#endif
     }
 
     if (flags & RESET_SIO_REGS) {
@@ -243,14 +303,25 @@ void SoftResetExram(u32 resetFlags)
 #endif
 
 #if L_Sqrt
-u16 Sqrt(u32 num) { return (u16)sqrt((double)num); }
+u16 Sqrt(u32 num)
+{
+#ifdef __DREAMCAST__
+    return (u16)shz_sqrtf((float)num);
+#else
+    return (u16)sqrt((double)num);
+#endif
+}
 #endif
 
 #if L_ArcTan || L_ArcTan2
-// Source modified from mGBA
-// https://github.com/mgba-emu/mgba/blob/93fed7144836d20c9087ae88bc67dfdde834db9d/src/gba/bios.c#L291
 u16 ArcTan(s16 i)
 {
+#ifdef __DREAMCAST__
+    // Input is Q1.14 fixed-point; output is GBA angle units (0x10000 = 2π)
+    return (u16)(s16)(shz_atanf((float)i / 16384.0f) * SHZ_FSCA_RAD_FACTOR);
+#else
+    // Source modified from mGBA
+    // https://github.com/mgba-emu/mgba/blob/93fed7144836d20c9087ae88bc67dfdde834db9d/src/gba/bios.c#L291
     s32 a = -((i * i) >> 14);
     s32 b = ((0xA9 * a) >> 14) + 0x390;
     b = ((b * a) >> 14) + 0x91C;
@@ -259,16 +330,19 @@ u16 ArcTan(s16 i)
     b = ((b * a) >> 14) + 0x2081;
     b = ((b * a) >> 14) + 0x3651;
     b = ((b * a) >> 14) + 0xA2F9;
-
     return (i * b) >> 16;
+#endif
 }
 #endif
 
 #if L_ArcTan2
-// Source modified from mGBA
-// https://github.com/mgba-emu/mgba/blob/93fed7144836d20c9087ae88bc67dfdde834db9d/src/gba/bios.c#L319
 u16 ArcTan2(s16 x, s16 y)
 {
+#ifdef __DREAMCAST__
+    return (u16)(s16)(shz_atan2f((float)y, (float)x) * SHZ_FSCA_RAD_FACTOR);
+#else
+    // Source modified from mGBA
+    // https://github.com/mgba-emu/mgba/blob/93fed7144836d20c9087ae88bc67dfdde834db9d/src/gba/bios.c#L319
     if (!y) {
         if (x >= 0)
             return 0;
@@ -294,6 +368,7 @@ u16 ArcTan2(s16 x, s16 y)
             return ArcTan((y << 14) / x) + 0x10000;
         return 0xC000 - ArcTan((x << 14) / y);
     }
+#endif
 }
 #endif
 
@@ -409,7 +484,15 @@ void BgAffineSet(struct BgAffineSrcData *src, struct BgAffineDstData *dest, s32 
 #if L_ObjAffineSet
 // Source modified from vba
 // https://github.com/visualboyadvance-m/visualboyadvance-m/blob/0ceab88df51ca8b0ceb3bd30d9c296553cfa583e/src/core/gba/internal/gbaBios.cpp#L796
-static void CPUWriteHalfWord(void *dest, uint16_t val) { memcpy(dest, &val, sizeof(val)); }
+static void CPUWriteHalfWord(void *dest, uint16_t val)
+{
+#ifdef __DREAMCAST__
+    typedef uint16_t __attribute__((may_alias, aligned(1))) u16_ua;
+    *(u16_ua *)dest = val;
+#else
+    memcpy(dest, &val, sizeof(val));
+#endif
+}
 
 void ObjAffineSet(struct ObjAffineSrcData *src, void *dest, s32 count, s32 offset)
 {

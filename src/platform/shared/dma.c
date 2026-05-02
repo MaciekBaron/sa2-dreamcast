@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include "global.h"
 #include "platform/shared/dma.h"
+#ifdef __DREAMCAST__
+#include <sh4zam/shz_mem.h>
+#endif
 
 struct DMATransfer DMAList[DMA_COUNT] = { 0 };
 
@@ -21,11 +24,36 @@ void RunDMAs(DmaStartTypes type)
 
         if ((dma->control & DMA_ENABLE) && (((dma->control & DMA_START_MASK) >> 12) == type)) {
             // printf("DMA%d src=%p, dest=%p, control=%d\n", dmaNum, dma->src, dma->dst, dma->control);
+#ifdef __DREAMCAST__
+            // Fast path: sequential src+dst increment is the common case — skip the per-word loop
+            if (((dma->control & DMA_DEST_MASK) == DMA_DEST_INC) &&
+                ((dma->control & DMA_SRC_MASK) == DMA_SRC_INC)) {
+                size_t bytes = (size_t)dma->size * ((dma->control & DMA_32BIT) ? 4 : 2);
+                shz_memcpy(dma->dst, dma->src, bytes);
+                if (dma->control & DMA_32BIT) {
+                    dma->src32 += dma->size;
+                    dma->dst32 += dma->size;
+                } else {
+                    dma->src16 += dma->size;
+                    dma->dst16 += dma->size;
+                }
+            } else
+#endif
             for (int i = 0; i < dma->size; i++) {
+#ifdef __DREAMCAST__
+                // SH4 faults on unaligned access — use packed typedef to get inline unaligned moves
+                typedef u32 __attribute__((may_alias, aligned(1))) u32_ua;
+                typedef u16 __attribute__((may_alias, aligned(1))) u16_ua;
+                if ((dma->control) & DMA_32BIT)
+                    *(u32_ua *)dma->dst32 = *(const u32_ua *)dma->src32;
+                else
+                    *(u16_ua *)dma->dst16 = *(const u16_ua *)dma->src16;
+#else
                 if ((dma->control) & DMA_32BIT)
                     *dma->dst32 = *dma->src32;
                 else
                     *dma->dst16 = *dma->src16;
+#endif
 
                 // process destination pointer changes
                 if (((dma->control) & DMA_DEST_MASK) == DMA_DEST_INC) {

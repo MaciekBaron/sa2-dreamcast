@@ -58,6 +58,14 @@ else ifeq ($(PLATFORM),sdl_psp)
   PSPSDK    := $(PSPDEV)/psp/sdk
   export PATH := $(PSPDEV)/bin:$(PATH)
   PREFIX    := psp-
+else ifeq ($(PLATFORM),dreamcast)
+  CPU_ARCH := sh4
+  PREFIX := sh-elf-
+  PORTABLE := 1
+
+  ASFLAGS += -little
+
+  include $(KOS_BASE)/Makefile.rules
 else ifeq ($(PLATFORM),ps2)
   PREFIX := mips64r5900el-ps2-elf-
 else
@@ -80,6 +88,9 @@ SHA1 	  := $(shell { command -v sha1sum || command -v shasum; } 2>/dev/null) -c
 ifeq ($(PLATFORM),gba)
 CC1       := tools/agbcc/bin/agbcc$(EXE)
 CC1_OLD   := tools/agbcc/bin/old_agbcc$(EXE)
+else ifeq ($(PLATFORM),dreamcast)
+CC1 := kos-cc
+CXX := kos-c++
 else
 CC1       := $(PREFIX)gcc$(EXE)
 CXX       := $(PREFIX)g++$(EXE)
@@ -137,6 +148,10 @@ else ifeq ($(PLATFORM),ps2)
 ROM      := $(BUILD_NAME).$(PLATFORM).iso
 ELF      := $(ROM:.iso=.elf)
 MAP      := $(ROM:.iso=.map)
+else ifeq ($(PLATFORM),dreamcast)
+ROM      := $(BUILD_NAME).$(PLATFORM).elf
+ELF      := $(BUILD_NAME).$(PLATFORM).unstripped.elf
+MAP      := $(BUILD_NAME).$(PLATFORM).map
 else
 ROM      := $(BUILD_NAME).$(PLATFORM).exe
 ELF      := $(ROM:.exe=.elf)
@@ -180,15 +195,17 @@ endif
 ifeq ($(PLATFORM),gba)
 C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/*")
 else ifeq ($(PLATFORM),sdl)
-C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*")
+C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*" -not -path "*/platform/dc/*")
 else ifeq ($(PLATFORM),sdl_psp)
-C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*")
+C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*" -not -path "*/platform/dc/*")
+else ifeq ($(PLATFORM),dreamcast)
+C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*" -not -path "*/platform/pret_sdl/*")
 else ifeq ($(PLATFORM),ps2)
-C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/pret_sdl/*")
+C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/pret_sdl/*" -not -path "*/platform/dc/*")
 else ifeq ($(PLATFORM),sdl_win32)
-C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*")
+C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/win32/*" -not -path "*/platform/ps2/*" -not -path "*/platform/dc/*")
 else ifeq ($(PLATFORM),win32)
-C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/pret_sdl/*" -not -path "*/platform/ps2/*")
+C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS) -not -path "*/platform/pret_sdl/*" -not -path "*/platform/ps2/*" -not -path "*/platform/dc/*")
 else
 C_SRCS_IN := $(shell find $(C_SUBDIR) -name "*.c" $(C_SRC_IGNORE_PATHS))
 endif
@@ -227,7 +244,11 @@ MID_OBJS := $(patsubst $(MID_SUBDIR)/%.mid,$(MID_BUILDDIR)/%.o,$(MID_SRCS))
 SOUND_ASM_SRCS := $(wildcard $(SOUND_ASM_SUBDIR)/*.s)
 SOUND_ASM_OBJS := $(patsubst $(SOUND_ASM_SUBDIR)/%.s,$(SOUND_ASM_BUILDDIR)/%.o,$(SOUND_ASM_SRCS))
 
+ifeq ($(PLATFORM),dreamcast)
+OBJS := $(C_OBJS) $(CXX_OBJS) $(ASM_OBJS) $(C_ASM_OBJS) $(DATA_ASM_OBJS)
+else
 OBJS := $(C_OBJS) $(CXX_OBJS) $(ASM_OBJS) $(C_ASM_OBJS) $(DATA_ASM_OBJS) $(SONG_OBJS) $(MID_OBJS)
+endif
 OBJS_REL := $(patsubst $(OBJ_DIR)/%,%,$(OBJS))
 
 FORMAT_SRC_PATHS := $(shell find . -name "*.c" ! -path '*/src/data/*' ! -path '*/build/*' ! -path '*/ext/*')
@@ -266,7 +287,10 @@ else
 	else ifeq ($(PLATFORM),sdl_psp)
 		CC1FLAGS += -G0
 		CPPFLAGS += -D PLATFORM_GBA=0 -D PLATFORM_SDL=1 -D PLATFORM_WIN32=0 -D SDL_MAIN_HANDLED -I$(PSPDEV)/psp/include/SDL2 -I$(PSPDEV)/psp/include -I$(PSPSDK)/include -D_PSP_FW_VERSION=600
-	else ifeq ($(PLATFORM),ps2)
+	else ifeq ($(PLATFORM),dreamcast)
+    CC1FLAGS += -ml -m4-single-only -ffast-math -fipa-pta -mfsrra -flto -Wno-error -Wno-unused-value
+    CPPFLAGS += -DPLATFORM_GBA=0 -DPLATFORM_SDL=0 -DPLATFORM_WIN32=0 -D__DREAMCAST__ -DNO_SOUND=1 -DPORTABLE=1
+  else ifeq ($(PLATFORM),ps2)
 		CC1FLAGS += -G0 -Wno-parentheses-equality -Wno-unused-value -ffast-math
 		CPPFLAGS += -D PLATFORM_GBA=0 -D PLATFORM_SDL=0 -D PLATFORM_WIN32=0 -D_EE -D__PS2__ -I$(PS2SDK)/common/include -I$(PS2SDK)/ee/include -I$(PS2DEV)/gsKit/include -I$(PS2SDK)/ports/include
 	else ifeq ($(PLATFORM),sdl_win32)
@@ -280,7 +304,9 @@ else
 
         # Use the more legible Intel dialect for x86, without underscores
         CC1FLAGS += -masm=intel
-	else 
+  else ifeq ($(CPU_ARCH),sh4)
+        CPPFLAGS += -D CPU_ARCH_X86=0 -D CPU_ARCH_ARM=0 -D CPU_ARCH_SH4=1
+	else
         CPPFLAGS += -D CPU_ARCH_X86=0 -D CPU_ARCH_ARM=0
 	endif
 endif
@@ -294,16 +320,20 @@ else
     CC1FLAGS += -O3 -funroll-loops -fomit-frame-pointer
   else ifeq ($(PLATFORM),ps2)
     CC1FLAGS += -O3 -fomit-frame-pointer
+	else ifeq ($(PLATFORM),dreamcast)
+		CC1FLAGS += -O3 -fomit-frame-pointer
   else
     CC1FLAGS += -O2
   endif
   CPPFLAGS += -D DEBUG=0
 endif
 
-ifeq ($(PORTABLE),1)
-  CPPFLAGS += -D PORTABLE=1
-else
-  CPPFLAGS += -D PORTABLE=0
+ifneq ($(PLATFORM),dreamcast)
+  ifeq ($(PORTABLE),1)
+    CPPFLAGS += -D PORTABLE=1
+  else
+    CPPFLAGS += -D PORTABLE=0
+  endif
 endif
 
 ifeq ($(TAS_TESTING),1)
@@ -334,6 +364,8 @@ else
     # so instead of CPP we can use gcc -E to "preprocess only"
     CPP := $(CC1) -E
   else ifeq ($(PLATFORM), sdl_psp)
+    CPP := $(CC1) -E
+  else ifeq ($(PLATFORM), dreamcast)
     CPP := $(CC1) -E
   else ifeq ($(PLATFORM), ps2)
     ASFLAGS  += -msingle-float
@@ -367,6 +399,8 @@ else ifeq ($(PLATFORM),sdl)
     LIBS := $(shell sdl2-config --cflags --libs) $(LIBABGSYSCALL_LIBS) -lm
 else ifeq ($(PLATFORM),sdl_psp)
     LIBS := -L$(PSPDEV)/psp/lib $(LIBABGSYSCALL_LIBS) -L$(PSPSDK)/lib -lSDL2 -lm -lGL -lpspvram -lpspaudio -lpspvfpu -lpspdisplay -lpspgu -lpspge -lpsphprm -lpspctrl -lpsppower -lpspdebug -lpspnet -lpspnet_apctl -Wl,-zmax-page-size=128
+else ifeq ($(PLATFORM),dreamcast)
+    LIBS := $(LIBABGSYSCALL_LIBS) -lpng -lz -lm -lsh4zam
 else ifeq ($(PLATFORM),ps2)
     LIBS := -T$(PS2SDK)/ee/startup/linkfile $(LIBABGSYSCALL_LIBS) -L$(PS2SDK)/common/lib -L$(PS2SDK)/ee/lib -L$(PS2DEV)/gsKit/lib -L$(PS2SDK)/ports/lib -lgskit -ldmakit -lps2_drivers -lmc -lpatches -Wl,-zmax-page-size=128
 else ifeq ($(PLATFORM),sdl_win32)
@@ -463,7 +497,7 @@ clean-tools:
 tidy:
 	$(RM) -r build/*
 	$(RM) SDL2.dll
-	$(RM) $(BUILD_NAME)*.exe $(BUILD_NAME)*.elf $(BUILD_NAME)*.map $(BUILD_NAME)*.sdl $(BUILD_NAME)*.gba $(BUILD_NAME)*.iso
+	$(RM) $(BUILD_NAME)*.exe $(BUILD_NAME)*.elf $(BUILD_NAME)*.unstripped.elf $(BUILD_NAME)*.map $(BUILD_NAME)*.sdl $(BUILD_NAME)*.gba $(BUILD_NAME)*.iso
 	$(RM) EBOOT.PBP PARAM.SFO
 
 usa_beta: ; @$(MAKE) GAME_REGION=USA GAME_VARIANT=BETA
@@ -477,6 +511,8 @@ europe: ; @$(MAKE) GAME_REGION=EUROPE
 sdl: ; @$(MAKE) PLATFORM=sdl
 
 sdl_psp: ; @$(MAKE) PLATFORM=sdl_psp
+
+dreamcast: ; @$(MAKE) PLATFORM=dreamcast
 
 ps2: ; @$(MAKE) PLATFORM=ps2
 
@@ -502,9 +538,9 @@ include graphics.mk
 %.gbapal: %.pal ; $(GFX) $< $@
 %.gbapal: %.png ; $(GFX) $< $@
 
-chao_garden/mb_chao_garden.gba.lz: chao_garden/mb_chao_garden.gba 
+chao_garden/mb_chao_garden.gba.lz: chao_garden/mb_chao_garden.gba
 	$(GFX) $< $@ -search 1
-    
+
 data/$(GAME_NAME)/mb_chao_garden_japan.gba.lz: data/$(GAME_NAME)/mb_chao_garden_japan.gba
 	$(GFX) $< $@ -search 1
 
@@ -520,9 +556,9 @@ data/$(GAME_NAME)/mb_chao_garden_japan.gba.lz: data/$(GAME_NAME)/mb_chao_garden_
 %rings.bin: %rings.csv
 	$(ENT_POS) $< $@ -entities RINGS
 
-%.gba.lz: %.gba 
+%.gba.lz: %.gba
 	$(GFX) $< $@
-%.bin.lz: %.bin 
+%.bin.lz: %.bin
 	$(GFX) $< $@
 
 %.lz: % ; $(GFX) $< $@
@@ -535,6 +571,9 @@ ifeq ($(PLATFORM),gba)
 	@echo "$(LD) -T $(LDSCRIPT) $(MAP_FLAG) $(MAP) <objects> <lib> -o $@"
 	@$(CPP) -P $(CPPFLAGS) $(LDSCRIPT) > $(OBJ_DIR)/$(LDSCRIPT)
 	@cd $(OBJ_DIR) && $(LD) -T $(LDSCRIPT) $(MAP_FLAG) $(ROOT_DIR)/$(MAP) $(OBJS_REL) $(LIBS) -o $(ROOT_DIR)/$@
+else ifeq ($(PLATFORM),dreamcast)
+	@echo "Linking Dreamcast ELF: $@"
+	$(CC1) -o $@ $(OBJS) $(LIBS)
 else
 	@echo "$(CC1) $(MAP_FLAG)$(MAP) <objects> <lib> -o $@"
 	@touch $(ROOT_DIR)/$(MAP)
@@ -557,6 +596,9 @@ else ifeq ($(PLATFORM),sdl_psp)
 	@psp-strip $< -o $(BUILD_NAME).psp_strip.elf
 	@pack-pbp $@ PARAM.SFO NULL NULL NULL NULL NULL $(BUILD_NAME).psp_strip.elf NULL
 	@-rm -f $(BUILD_NAME).psp_strip.elf
+else ifeq ($(PLATFORM),dreamcast)
+	@echo Stripping Dreamcast ELF: $@
+	@$(OBJCOPY) --strip-all $< $@
 else ifeq ($(PLATFORM),ps2)
 	@echo Creating $(ROM) from $(ELF)
 	@mkdir -p $(OBJ_DIR)/iso
@@ -609,7 +651,7 @@ $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s
 # Scan the ASM data dependencies to determine if any .inc files have changed
 $(DATA_ASM_BUILDDIR)/%.d: $(DATA_ASM_SUBDIR)/%.s
 	$(SCANINC) -M $@ $(INCLUDE_SCANINC_ARGS) $<
-    
+
 ifneq ($(NODEP),1)
 -include $(addprefix $(OBJ_DIR)/,$(C_SRCS:.c=.d))
 -include $(addprefix $(OBJ_DIR)/,$(CXX_SRCS:.cc=.d))
@@ -622,7 +664,7 @@ $(SONG_BUILDDIR)/%.o: $(SONG_SUBDIR)/%.s
 
 ### SUB-PROGRAMS ###
 
-chao_garden/mb_chao_garden.gba: 
+chao_garden/mb_chao_garden.gba:
 ifeq ($(PLATFORM), gba)
 	@$(MAKE) -C chao_garden DEBUG=0
 else
@@ -632,14 +674,14 @@ endif
 
 chao_garden: tools
 	@$(MAKE) -C chao_garden DEBUG=0
-    
+
 # Dependency here is already explicit, but we sometimes get a race condition if this
 # is not specified
 multi_boot/subgame_bootstrap/subgame_bootstrap.gba: multi_boot/programs/subgame_loader/subgame_loader.bin
 ifeq ($(PLATFORM), gba)
 	@$(MAKE) -C multi_boot/subgame_bootstrap DEBUG=0
 else
-	@echo "Not building on the subgame bootstrap rom, as platform is $(PLATFORM)" 
+	@echo "Not building on the subgame bootstrap rom, as platform is $(PLATFORM)"
 	@printf "1" > multi_boot/subgame_bootstrap/subgame_bootstrap.gba
 endif
 
@@ -647,7 +689,7 @@ multi_boot/programs/subgame_loader/subgame_loader.bin:
 ifeq ($(PLATFORM), gba)
 	@$(MAKE) -C multi_boot/programs/subgame_loader DEBUG=0
 else
-	@echo "Not building on the subgame loader rom, as platform is $(PLATFORM)" 
+	@echo "Not building on the subgame loader rom, as platform is $(PLATFORM)"
 	@printf "1" > multi_boot/programs/subgame_loader/subgame_loader.bin
 endif
 
@@ -655,7 +697,7 @@ multi_boot/collect_rings/mb_signed_collect_rings.gba:
 ifeq ($(PLATFORM), gba)
 	@$(MAKE) -C multi_boot/collect_rings DEBUG=0
 else
-	@echo "Not building on the collect the rings rom, as platform is $(PLATFORM)" 
+	@echo "Not building on the collect the rings rom, as platform is $(PLATFORM)"
 	@printf "1" > multi_boot/collect_rings/mb_signed_collect_rings.gba
 endif
 
@@ -682,7 +724,7 @@ sa2:
 
 $(TOOLDIRS): tool_libs
 	@$(MAKE) -C $@
-    
+
 ### DEPS INSTALL COMMANDS ###
 
 $(SDL_MINGW_LIB):

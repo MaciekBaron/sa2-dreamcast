@@ -33,4 +33,23 @@ extern const s16 gSineTable[1280];
 #define SQUARE(v) ((v) * (v))
 #define CUBE(v)   ((v) * (v) * (v))
 
+#ifdef __DREAMCAST__
+#include <sh4zam/shz_trig.h>
+// Replace table lookups with SH4 FSCA hardware instruction.
+// GBA angle units: 0-1023 = full circle, so multiply by π/512 to get radians.
+// Output scales match the original macros so all downstream arithmetic is unchanged.
+#undef SIN
+#undef COS
+#undef SIN_24_8
+#undef COS_24_8
+#undef SIN_DEG
+#undef COS_DEG
+#define SIN(a)      ((s16)(shz_sinf((float)(a) * (SHZ_F_PI / 512.0f)) * 16384.0f))
+#define COS(a)      ((s16)(shz_cosf((float)(a) * (SHZ_F_PI / 512.0f)) * 16384.0f))
+#define SIN_24_8(a) ((s32)(shz_sinf((float)(a) * (SHZ_F_PI / 512.0f)) * 256.0f))
+#define COS_24_8(a) ((s32)(shz_cosf((float)(a) * (SHZ_F_PI / 512.0f)) * 256.0f))
+#define SIN_DEG(d)  ((s32)(shz_sinf_deg((float)(d)) * 256.0f))
+#define COS_DEG(d)  ((s32)(shz_cosf_deg((float)(d)) * 256.0f))
+#endif
+
 #endif // GUARD_TRIG_H

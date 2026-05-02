@@ -125,6 +125,45 @@ void StageBgUpdate_Zone5Acts12(s32 UNUSED cameraX, s32 UNUSED cameraY)
         // NOTE: Temporary solution to render the bottom of the background in a decent looking way
         gHBlankCopySize = 2 * sizeof(u16);
 
+#if defined(__DREAMCAST__)
+        {
+            float scale = 160.0f / (float)DISPLAY_HEIGHT;
+            s32 num_div7 = Div(num, 7);
+            s32 num_div6 = Div(num, 6);
+            s32 num_div5 = Div(num, 5);
+            s32 num_div3 = Div(num, 3);
+            for (i = 0; i < DISPLAY_HEIGHT - 1; i++) {
+                s32 originalLine = (s32)(i * scale);
+                s32 yOff;
+
+                if (originalLine > 159) {
+                    originalLine = 159;
+                }
+
+                yOff = originalLine - i;
+                if (originalLine < BG_CLOUD_START_Y) {
+                    *cursor++ = 0;
+                } else if (originalLine < BG_CLOUD_START_Y + 4) {
+                    *cursor++ = num >> 3;
+                } else if (originalLine < BG_CLOUD_START_Y + 8) {
+                    *cursor++ = num_div7;
+                } else if (originalLine < BG_CLOUD_START_Y + 16) {
+                    *cursor++ = num_div6;
+                } else if (originalLine < BG_CLOUD_START_Y + 24) {
+                    *cursor++ = num_div5;
+                } else if (originalLine < BG_CLOUD_START_Y + 32) {
+                    *cursor++ = num >> 2;
+                } else if (originalLine < BG_CLOUD_START_Y + 48) {
+                    *cursor++ = num_div3;
+                } else if (originalLine < BG_CLOUD_START_Y + 63) {
+                    *cursor++ = num >> 1;
+                } else {
+                    *cursor++ = 0;
+                }
+                *cursor++ = yOff;
+            }
+        }
+#else
         for (i = 0; i < DISPLAY_HEIGHT - 1; i++) {
             s32 originalLine = (s32)(((float)i / (float)DISPLAY_HEIGHT) * 160.0f);
 
@@ -161,6 +200,7 @@ void StageBgUpdate_Zone5Acts12(s32 UNUSED cameraX, s32 UNUSED cameraY)
                 *cursor++ = originalLine - i;
             }
         }
+#endif
 
         gHBlankCallbacks[gNumHBlankCallbacks++] = HBlankCB_FixCloudRendering;
         gFlags |= FLAGS_EXECUTE_HBLANK_CALLBACKS;

@@ -2,6 +2,16 @@
 #include "game/math.h"
 
 #include "trig.h"
+#ifdef __DREAMCAST__
+#include <sh4zam/shz_scalar.h>
+#include <sh4zam/shz_trig.h>
+#include <sh4zam/shz_vector.h>
+// GBA angle units: 0-1023 = full circle. Multiply by π/512 to get radians.
+#define GBA_ANGLE_TO_RAD(a) ((float)(a) * (SHZ_F_PI / 512.0f))
+// Equivalent to SIN(a) >> 4 and COS(a) >> 4 (Q_6_10 scale = 1024)
+#define SIN_Q610_DC(a) ((s16)(shz_sinf(GBA_ANGLE_TO_RAD(a)) * 1024.0f))
+#define COS_Q610_DC(a) ((s16)(shz_cosf(GBA_ANGLE_TO_RAD(a)) * 1024.0f))
+#endif
 
 // This module was only introduced in sa2+
 #if (GAME != GAME_SA1)
@@ -82,6 +92,17 @@ void sub_8083504(UNK_8085D14_2 *arg0, UNK_8085D14_2 *arg1, UNK_8085D14_2 *arg2)
         var_r4 = arg0->unkC;
     }
 
+#ifdef __DREAMCAST__
+    if (arg1->unk0 != 0) {
+        shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(arg1->unk0));
+        s32 c = (s32)(sc.cos * 256.0f), s = (s32)(sc.sin * 256.0f);
+        arg2->unk8 = arg1->unk8 + ((var_r3 * c - var_r4 * s) >> 8);
+        arg2->unkC = arg1->unkC + ((var_r3 * s + var_r4 * c) >> 8);
+    } else {
+        arg2->unk8 = (arg1->unk8 + var_r3);
+        arg2->unkC = arg1->unkC + var_r4;
+    }
+#else
     if (arg1->unk0 != 0) {
         arg2->unk8 = (arg1->unk8 + (((var_r3 * (COS(arg1->unk0) >> 6)) >> 8) - ((var_r4 * (SIN(arg1->unk0) >> 6)) >> 8)));
         arg2->unkC = arg1->unkC + (((var_r3 * (SIN(arg1->unk0) >> 6)) >> 8) + ((var_r4 * (COS(arg1->unk0) >> 6)) >> 8));
@@ -89,6 +110,7 @@ void sub_8083504(UNK_8085D14_2 *arg0, UNK_8085D14_2 *arg1, UNK_8085D14_2 *arg2)
         arg2->unk8 = (arg1->unk8 + var_r3);
         arg2->unkC = arg1->unkC + var_r4;
     }
+#endif
     arg2->unk0 = ((arg0->unk0 + arg1->unk0) & (SIN_PERIOD - 1));
 }
 
@@ -109,6 +131,17 @@ void sub_80835E0(UNK_8085D14_2 *arg0, UNK_8085D14_2 *arg1)
     } else {
         var_r4 = arg0->unkC;
     }
+#ifdef __DREAMCAST__
+    if (arg1->unk0 != 0) {
+        shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(arg1->unk0));
+        s32 c = (s32)(sc.cos * 256.0f), s = (s32)(sc.sin * 256.0f);
+        arg0->unk8 = arg1->unk8 + ((var_r3 * c - var_r4 * s) >> 8);
+        arg0->unkC = arg1->unkC + ((var_r3 * s + var_r4 * c) >> 8);
+    } else {
+        arg0->unk8 = (s32)(arg1->unk8 + var_r3);
+        arg0->unkC = arg1->unkC + var_r4;
+    }
+#else
     if (arg1->unk0 != 0) {
         arg0->unk8 = (arg1->unk8 + (((var_r3 * (COS(arg1->unk0) >> 6)) >> 8) - ((var_r4 * (SIN(arg1->unk0) >> 6)) >> 8)));
         arg0->unkC = arg1->unkC + (((var_r3 * (SIN(arg1->unk0) >> 6)) >> 8) + ((var_r4 * (COS(arg1->unk0) >> 6)) >> 8));
@@ -116,6 +149,7 @@ void sub_80835E0(UNK_8085D14_2 *arg0, UNK_8085D14_2 *arg1)
         arg0->unk8 = (s32)(arg1->unk8 + var_r3);
         arg0->unkC = arg1->unkC + var_r4;
     }
+#endif
     arg0->unk0 = ((arg0->unk0 + arg1->unk0) & (SIN_PERIOD - 1));
 }
 
@@ -135,6 +169,17 @@ void sub_80836BC(UNK_8085D14_2 *arg0, UNK_8085D14_2 *arg1)
     } else {
         var_r4 = arg0->unkC;
     }
+#ifdef __DREAMCAST__
+    if (arg1->unk0 != 0) {
+        shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(arg1->unk0));
+        s32 c = (s32)(sc.cos * 256.0f), s = (s32)(sc.sin * 256.0f);
+        arg1->unk8 = arg1->unk8 + ((var_r3 * c - var_r4 * s) >> 8);
+        arg1->unkC = arg1->unkC + ((var_r3 * s + var_r4 * c) >> 8);
+    } else {
+        arg1->unk8 = (s32)(arg1->unk8 + var_r3);
+        arg1->unkC = arg1->unkC + var_r4;
+    }
+#else
     if (arg1->unk0 != 0) {
         arg1->unk8 = (arg1->unk8 + (((var_r3 * (COS(arg1->unk0) >> 6)) >> 8) - ((var_r4 * (SIN(arg1->unk0) >> 6)) >> 8)));
         arg1->unkC = arg1->unkC + (((var_r3 * (SIN(arg1->unk0) >> 6)) >> 8) + ((var_r4 * (COS(arg1->unk0) >> 6)) >> 8));
@@ -142,6 +187,7 @@ void sub_80836BC(UNK_8085D14_2 *arg0, UNK_8085D14_2 *arg1)
         arg1->unk8 = (s32)(arg1->unk8 + var_r3);
         arg1->unkC = arg1->unkC + var_r4;
     }
+#endif
     arg1->unk0 = ((arg0->unk0 + arg1->unk0) & (SIN_PERIOD - 1));
 }
 
@@ -159,6 +205,17 @@ void sub_8083798(UNK_8085D14_2 *arg0)
     }
     temp_r0 = (0x400 - arg0->unk0) & 0x3FF;
     arg0->unk0 = temp_r0;
+#ifdef __DREAMCAST__
+    if (temp_r0 != 0) {
+        shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(arg0->unk0));
+        s32 c = (s32)(sc.cos * 256.0f), s = (s32)(sc.sin * 256.0f);
+        s32 unk8 = ((-arg0->unk8 * c) >> 8) - ((-arg0->unkC * s) >> 8);
+        s32 unkC = ((-arg0->unk8 * s) >> 8) + ((-arg0->unkC * c) >> 8);
+        arg0->unk8 = unk8;
+        arg0->unkC = unkC;
+        return;
+    }
+#else
     if (temp_r0 != 0) {
         s32 unk8, unkC;
         unk8 = ((-arg0->unk8 * (COS(arg0->unk0) >> 6)) >> 8) - ((-arg0->unkC * (SIN(arg0->unk0) >> 6)) >> 8);
@@ -168,12 +225,21 @@ void sub_8083798(UNK_8085D14_2 *arg0)
         arg0->unk8 = unk8;
         return;
     }
+#endif
     arg0->unk8 = (0 - arg0->unk8);
     arg0->unkC = (0 - arg0->unkC);
 }
 
 void sub_8083858(UNK_8085D14 *arg0) // Matches accesses but possibly a different struct?
 {
+#ifdef __DREAMCAST__
+    shz_vec4_t v = shz_vec4_normalize(shz_vec4_init((float)arg0->unk0, (float)arg0->unk2,
+                                                     (float)arg0->unk4, (float)arg0->unk6));
+    arg0->unk0 = (s16)(v.x * 1024.0f);
+    arg0->unk2 = (s16)(v.y * 1024.0f);
+    arg0->unk4 = (s16)(v.z * 1024.0f);
+    arg0->unk6 = (s16)(v.w * 1024.0f);
+#else
     s32 temp_r0;
     s32 temp_r1_3;
 
@@ -183,6 +249,7 @@ void sub_8083858(UNK_8085D14 *arg0) // Matches accesses but possibly a different
     arg0->unk2 = Q_6_10_MUL(arg0->unk2, temp_r1_3);
     arg0->unk4 = Q_6_10_MUL(arg0->unk4, temp_r1_3);
     arg0->unk6 = Q_6_10_MUL(arg0->unk6, temp_r1_3);
+#endif
 }
 
 void sub_80838CC(UNK_8085D14 *arg0, UNK_8085D14 *arg1, UNK_8085D14 *arg2)
@@ -226,6 +293,14 @@ void sub_8083A48(UNK_8085D14 *arg0, UNK_8085D14 *arg1)
 
 void sub_8083B10(UNK_8085D14 *arg0) // Matches accesses but possibly a different struct?
 {
+#ifdef __DREAMCAST__
+    shz_vec4_t v = shz_vec4_normalize(shz_vec4_init((float)arg0->unk0, (float)arg0->unk2,
+                                                     (float)arg0->unk4, (float)arg0->unk6));
+    arg0->unk0 = (s16)(-v.x * 1024.0f);
+    arg0->unk2 = (s16)(-v.y * 1024.0f);
+    arg0->unk4 = (s16)(-v.z * 1024.0f);
+    arg0->unk6 = (s16)(v.w * 1024.0f);
+#else
     s32 temp_r0;
     s32 temp_r1_3;
 
@@ -235,6 +310,7 @@ void sub_8083B10(UNK_8085D14 *arg0) // Matches accesses but possibly a different
     arg0->unk2 = Q_6_10_MUL(-arg0->unk2, temp_r1_3);
     arg0->unk4 = Q_6_10_MUL(-arg0->unk4, temp_r1_3);
     arg0->unk6 = Q_6_10_MUL(arg0->unk6, temp_r1_3);
+#endif
 }
 
 // This is used in this file, but it's not used by the game
@@ -276,8 +352,13 @@ void sub_8084904(UNK_8085D14 *arg0, u16 arg1)
     ((UNK_8085D14 *)r1)->unk12 = 0x400;
     ((UNK_8085D14 *)r1)->unkA = 0x400;
     ((UNK_8085D14 *)r1)->unk2 = 0x400;
+#ifdef __DREAMCAST__
+    temp_r1 = SIN_Q610_DC(arg1);
+    temp_r0 = COS_Q610_DC(arg1);
+#else
     temp_r1 = SIN(arg1) >> 4;
     temp_r0 = COS(arg1) >> 4;
+#endif
     arg0->unkA = temp_r0;
     arg0->unkC = temp_r1;
     arg0->unk10 = -temp_r1;
@@ -298,8 +379,13 @@ void sub_8084964(UNK_8085D14 *arg0, u16 arg1)
     ((UNK_8085D14 *)r1)->unk12 = 0x400;
     ((UNK_8085D14 *)r1)->unkA = 0x400;
     ((UNK_8085D14 *)r1)->unk2 = 0x400;
+#ifdef __DREAMCAST__
+    temp_r1 = SIN_Q610_DC(arg1);
+    temp_r0 = COS_Q610_DC(arg1);
+#else
     temp_r1 = SIN(arg1) >> 4;
     temp_r0 = COS(arg1) >> 4;
+#endif
     arg0->unk2 = temp_r0;
     arg0->unk6 = -temp_r1;
     arg0->unkE = temp_r1;
@@ -320,8 +406,13 @@ void sub_80849C4(UNK_8085D14 *arg0, u16 arg1)
     ((UNK_8085D14 *)r1)->unk12 = 0x400;
     ((UNK_8085D14 *)r1)->unkA = 0x400;
     ((UNK_8085D14 *)r1)->unk2 = 0x400;
+#ifdef __DREAMCAST__
+    temp_r1 = SIN_Q610_DC(arg1);
+    temp_r0 = COS_Q610_DC(arg1);
+#else
     temp_r1 = SIN(arg1) >> 4;
     temp_r0 = COS(arg1) >> 4;
+#endif
     arg0->unk2 = temp_r0;
     arg0->unk4 = temp_r1;
     arg0->unk8 = -temp_r1;
@@ -347,8 +438,13 @@ void sub_8084A24(UNK_8085D14 *arg0, u16 arg1, UNK_8085D14 *arg2)
     ((UNK_8085D14 *)r1)->unkA = 0x400;
     ((UNK_8085D14 *)r1)->unk2 = 0x400;
 
+#ifdef __DREAMCAST__
+    temp_r5 = SIN_Q610_DC(arg1);
+    temp_r6 = COS_Q610_DC(arg1);
+#else
     temp_r5 = SIN(arg1) >> 4;
     temp_r6 = COS(arg1) >> 4;
+#endif
 
     temp_r1 = (((Q_6_10_MUL(arg2->unk0, arg2->unk2)) * (0x400 - temp_r6)) << 6) >> 0x10;
     temp_r4 = (((Q_6_10_MUL(arg2->unk2, arg2->unk4)) * (0x400 - temp_r6)) << 6) >> 0x10;
@@ -370,12 +466,18 @@ void sub_8084A24(UNK_8085D14 *arg0, u16 arg1, UNK_8085D14 *arg2)
 // This is used in this file, but it's not used by the game
 void sub_8084B54(struct UNK_8085F1C_1 *matrix, u16 anglez, u16 angley, u16 anglex)
 {
+#ifdef __DREAMCAST__
+    s16 sy = SIN_Q610_DC(angley), cy = COS_Q610_DC(angley);
+    s16 sz = SIN_Q610_DC(anglez), cz = COS_Q610_DC(anglez);
+    s16 sx = SIN_Q610_DC(anglex), cx = COS_Q610_DC(anglex);
+#else
     s16 sy = SIN(angley) >> 4;
     s16 cy = COS(angley) >> 4;
     s16 sz = SIN(anglez) >> 4;
     s16 cz = COS(anglez) >> 4;
     s16 sx = SIN(anglex) >> 4;
     s16 cx = COS(anglex) >> 4;
+#endif
 
     matrix->unk2[0] = Q_6_10_MUL(cx, cz) + Q_6_10_MUL(Q_6_10_MUL(sx, sy), sz);
     matrix->unk2[1] = Q_6_10_MUL(sx, cy);
@@ -526,6 +628,12 @@ u32 AbsMax(s32 a, s32 b)
 // AbsSumMul
 // NOTE(Jace): Seems to approximate the length of a vector
 // If so, 'NormalizeVector' might be a reasonable name?
+#ifdef __DREAMCAST__
+u32 sub_8085530(s32 a, s32 b)
+{
+    return (u32)shz_vec2_magnitude(shz_vec2_init((float)a, (float)b));
+}
+#else
 u32 sub_8085530(s32 a, s32 b)
 {
     if (a < 0) {
@@ -542,6 +650,7 @@ u32 sub_8085530(s32 a, s32 b)
         return (((u64)b * Q(0.9609375)) + ((u64)a * Q(0.3984375))) >> 8;
     }
 }
+#endif
 
 s16 sub_808558C(u16 angleA, u16 angleB, u8 numDecimalBits)
 {
@@ -730,6 +839,16 @@ UNUSED void sub_8085A88(UNK_8085D14 *p1)
     *(u32 *)&p1->unkC = 0;
 }
 
+#ifdef __DREAMCAST__
+UNUSED void sub_8085A9C(UNK_8085D14 *p1, u8 p2)
+{
+    shz_vec3_t v = shz_vec3_normalize(shz_vec3_init((float)p1->unk0, (float)p1->unk2, (float)p1->unk4));
+    float scale = (float)(1 << p2);
+    p1->unk0 = (s16)(v.x * scale);
+    p1->unk2 = (s16)(v.y * scale);
+    p1->unk4 = (s16)(v.z * scale);
+}
+#else
 UNUSED void sub_8085A9C(UNK_8085D14 *p1, u8 p2)
 {
     u16 dist = Sqrt(SQUARE(p1->unk0) + SQUARE(p1->unk2) + SQUARE(p1->unk4));
@@ -739,6 +858,7 @@ UNUSED void sub_8085A9C(UNK_8085D14 *p1, u8 p2)
     p1->unk2 = (div * p1->unk2) >> p2;
     p1->unk4 = (div * p1->unk4) >> p2;
 }
+#endif
 
 UNUSED s32 sub_8085B00(UNK_8085D14 *p1, UNK_8085D14 *p2, u8 p4)
 {
@@ -770,6 +890,17 @@ UNUSED void sub_8085BA0(UNK_8085D14 *p1)
     p1->unk4 = -p1->unk4;
 }
 
+#ifdef __DREAMCAST__
+UNUSED void sub_8085BB4(UNK_8085D14 *p1, u16 rad)
+{
+    rad >>= 1;
+    shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(rad));
+    p1->unk0 = (s16)(sc.sin * 1024.0f);
+    p1->unk2 = 0;
+    p1->unk4 = 0;
+    p1->unk6 = (s16)(sc.cos * 1024.0f);
+}
+#else
 UNUSED void sub_8085BB4(UNK_8085D14 *p1, u16 rad)
 {
     s32 sin;
@@ -780,7 +911,19 @@ UNUSED void sub_8085BB4(UNK_8085D14 *p1, u16 rad)
     p1->unk4 = 0;
     p1->unk6 = COS(rad) >> 4;
 }
+#endif
 
+#ifdef __DREAMCAST__
+UNUSED void sub_8085BEC(UNK_8085D14 *p1, u16 rad)
+{
+    rad >>= 1;
+    shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(rad));
+    p1->unk0 = 0;
+    p1->unk2 = (s16)(sc.sin * 1024.0f);
+    p1->unk4 = 0;
+    p1->unk6 = (s16)(sc.cos * 1024.0f);
+}
+#else
 UNUSED void sub_8085BEC(UNK_8085D14 *p1, u16 rad)
 {
     s32 sin;
@@ -791,7 +934,19 @@ UNUSED void sub_8085BEC(UNK_8085D14 *p1, u16 rad)
     p1->unk4 = 0;
     p1->unk6 = COS(rad) >> 4;
 }
+#endif
 
+#ifdef __DREAMCAST__
+UNUSED void sub_8085C24(UNK_8085D14 *p1, u16 rad)
+{
+    rad >>= 1;
+    shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(rad));
+    p1->unk0 = 0;
+    p1->unk2 = 0;
+    p1->unk4 = (s16)(sc.sin * 1024.0f);
+    p1->unk6 = (s16)(sc.cos * 1024.0f);
+}
+#else
 UNUSED void sub_8085C24(UNK_8085D14 *p1, u16 rad)
 {
     s32 sin;
@@ -802,7 +957,20 @@ UNUSED void sub_8085C24(UNK_8085D14 *p1, u16 rad)
     p1->unk4 = sin;
     p1->unk6 = COS(rad) >> 4;
 }
+#endif
 
+#ifdef __DREAMCAST__
+UNUSED void sub_8085C5C(UNK_8085D14 *p1, u16 rad, UNK_8085D14 *p3)
+{
+    rad >>= 1;
+    shz_sincos_t sc = shz_sincosf(GBA_ANGLE_TO_RAD(rad));
+    s16 s = (s16)(sc.sin * 1024.0f);
+    p1->unk0 = (s * p3->unk0) >> 10;
+    p1->unk2 = (s * p3->unk2) >> 10;
+    p1->unk4 = (s * p3->unk4) >> 10;
+    p1->unk6 = (s16)(sc.cos * 1024.0f);
+}
+#else
 UNUSED void sub_8085C5C(UNK_8085D14 *p1, u16 rad, UNK_8085D14 *p3)
 {
     s32 sin;
@@ -813,6 +981,7 @@ UNUSED void sub_8085C5C(UNK_8085D14 *p1, u16 rad, UNK_8085D14 *p3)
     p1->unk4 = (sin * p3->unk4) >> 10;
     p1->unk6 = COS(rad) >> 4;
 }
+#endif
 
 UNUSED void sub_8085CA8(UNK_8085D14 *p1)
 {

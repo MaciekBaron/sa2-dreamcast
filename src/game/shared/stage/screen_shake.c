@@ -8,6 +8,10 @@
 #include "game/shared/stage/camera.h"
 #include "game/shared/stage/screen_shake.h"
 
+#ifdef __DREAMCAST__
+#include "platform/dc/dc_rumble.h"
+#endif
+
 typedef struct {
     /* 0x00 */ s32 p0;
     /* 0x04 */ s32 p1;
@@ -72,6 +76,9 @@ void Task_ScreenShake(void)
 
 struct Task *CreateScreenShake(u32 p0, u32 p1, u32 p2, u32 p3, u32 flags)
 {
+#ifdef __DREAMCAST__
+    Platform_Rumble(RUMBLE_EARTHQUAKE);
+#endif
     struct Task *t = TaskCreate(Task_ScreenShake, sizeof(ScreenShake), 0xEFF, 0, TaskDestructor_ScreenShake);
 
     ScreenShake *shake = TASK_DATA(t);

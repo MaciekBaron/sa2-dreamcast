@@ -17,6 +17,10 @@
 #include "constants/sa2/songs.h"
 #include "constants/sa2/zones.h"
 
+#ifdef __DREAMCAST__
+#include "platform/dc/dc_rumble.h"
+#endif
+
 typedef struct {
     /* 0x00 */ SpriteBase base;
     /* 0x0C */ Sprite s;
@@ -143,6 +147,9 @@ static void Task_Interactable_BouncySpring()
             gPlayer.prevCharState = CHARSTATE_INVALID;
 
             m4aSongNumStart(SE_SPRINGY_SPRING);
+#ifdef __DREAMCAST__
+            Platform_Rumble(RUMBLE_SPRING);
+#endif
 
             gCurTask->main = Task_805E02C;
         }

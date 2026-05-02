@@ -1548,7 +1548,7 @@ static void Task_BirdAnim(void)
             animation->unk3A += 0x30;
             break;
         case 1:
-            animation->unk3A -= gSineTable[animation->unk3D * 16] >> 10;
+            animation->unk3A -= SIN(animation->unk3D * 16) >> 10;
             break;
     }
 

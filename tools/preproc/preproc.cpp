@@ -43,7 +43,7 @@ void PrintAsmBytes(unsigned char *s, int length)
     }
 }
 
-void PreprocAsmFile(std::string filename, bool fullRGBA)
+void PreprocAsmFile(std::string filename, bool fullRGBA, bool dcMode)
 {
     std::stack<AsmFile> stack;
 
@@ -103,10 +103,10 @@ void PreprocAsmFile(std::string filename, bool fullRGBA)
     }
 }
 
-void PreprocCFile(std::string filename, bool fullRGBA)
+void PreprocCFile(std::string filename, bool fullRGBA, bool dcMode)
 {
     CFile cFile(filename);
-    cFile.Preproc(fullRGBA);
+    cFile.Preproc(fullRGBA, dcMode);
 }
 
 char* GetFileExtension(char* filename)
@@ -143,6 +143,7 @@ int main(int argc, char **argv)
     std::string platform = std::string(argv[2]);
 
     bool fullRGBA = false;
+    bool dcMode = false;
     if((!platform.compare("gba"))
     || (!platform.compare("sdl"))
     || (!platform.compare("sdl_win32"))
@@ -150,6 +151,9 @@ int main(int argc, char **argv)
     || (!platform.compare("ps2")))
     {
         fullRGBA = false;
+    } else if(!platform.compare("dreamcast")) {
+        fullRGBA = false;
+        dcMode = true;
     } else if(!platform.compare("win32")) {
         fullRGBA = true;
     } else {
@@ -166,9 +170,9 @@ int main(int argc, char **argv)
         FATAL_ERROR("\"%s\" has no file extension.\n", argv[1]);
 
     if ((extension[0] == 's') && extension[1] == 0)
-        PreprocAsmFile(argv[1], fullRGBA);
+        PreprocAsmFile(argv[1], fullRGBA, dcMode);
     else if ((extension[0] == 'c' || extension[0] == 'i') && extension[1] == 0)
-        PreprocCFile(argv[1], fullRGBA);
+        PreprocCFile(argv[1], fullRGBA, dcMode);
     else
         FATAL_ERROR("\"%s\" has an unknown file extension of \"%s\".\n", argv[1], extension);
 

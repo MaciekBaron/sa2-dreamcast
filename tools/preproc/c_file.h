@@ -34,7 +34,7 @@ public:
     CFile(CFile&& other);
     CFile(const CFile&) = delete;
     ~CFile();
-    void Preproc(bool fullRGBA);
+    void Preproc(bool fullRGBA, bool dcMode);
 
 private:
     char* m_buffer;
@@ -49,7 +49,7 @@ private:
     void TryConvertString();
     std::unique_ptr<unsigned char[]> ReadWholeFile(const std::string& path, int& size);
     bool CheckIdentifier(const std::string& ident);
-    void TryConvertPalette(bool fullRGBA);
+    void TryConvertPalette(bool fullRGBA, bool dcMode);
     void TryConvertIncbin();
     void ReportDiagnostic(const char* type, const char* format, std::va_list args);
     void RaiseError(const char* format, ...);

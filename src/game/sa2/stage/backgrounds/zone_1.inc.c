@@ -1,3 +1,7 @@
+#if defined(__DREAMCAST__)
+#include <sh4zam/shz_mem.h>
+#endif
+
 #include "game/globals.h"
 #include "game/shared/stage/camera.h"
 #include "game/shared/stage/player.h"
@@ -97,6 +101,16 @@ void StageBgUpdate_Zone1Acts12(s32 UNUSED a, s32 UNUSED b)
         if (cursor != NULL)
 #endif
         {
+#if defined(__DREAMCAST__)
+            shz_memset8(cursor, 0, 72 * 2 * sizeof(*cursor));
+            cursor += 72 * 2;
+
+            u32 fill = (u32)(u16)bgScroll | ((u32)(u16)camY << 16);
+            u32 *dst32 = (u32 *)cursor;
+            for (i = 86; i >= 0; i--)
+                *dst32++ = fill;
+            cursor = (u16 *)dst32;
+#else
             for (i = 71; i >= 0; i--) {
                 *cursor++ = initial1;
                 *cursor++ = initial2;
@@ -106,6 +120,7 @@ void StageBgUpdate_Zone1Acts12(s32 UNUSED a, s32 UNUSED b)
                 *cursor++ = bgScroll;
                 *cursor++ = camY;
             }
+#endif
         }
     }
 }

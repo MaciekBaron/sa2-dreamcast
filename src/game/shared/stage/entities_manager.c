@@ -11,6 +11,10 @@
 #include "game/shared/stage/entities_manager.h"
 #include "game/shared/stage/enemy_defeat_score.h"
 
+#ifdef __DREAMCAST__
+#include "platform/dc/dc_rumble.h"
+#endif
+
 #if (GAME == GAME_SA1)
 #include "game/sa1/stage/itembox.h"
 
@@ -1392,6 +1396,9 @@ void CreateEnemyDefeatScoreAndManageLives(s16 x, s16 y)
     u32 temp1;
     u32 temp2;
     m4aSongNumStart(SE_ITEM_BOX);
+#ifdef __DREAMCAST__
+    Platform_Rumble(RUMBLE_BADNIK_DEFEAT);
+#endif
 
     INCREMENT_SCORE(enemyDefeatScores[gPlayer.defeatScoreIndex]);
 

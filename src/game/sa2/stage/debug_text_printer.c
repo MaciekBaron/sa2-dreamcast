@@ -118,7 +118,6 @@ void Debug_PrintTextAt(char *text, s16 x, s16 y)
             digit->x = x;
             digit->y = y;
             UpdateSpriteAnimation(digit);
-
             digit->frameFlags |= SPRITE_FLAG_MASK_ANIM_OVER;
             DisplaySprite(digit);
         }
