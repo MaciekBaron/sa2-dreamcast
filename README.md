@@ -32,6 +32,7 @@ It can also build:
 * :construction: **sa2.win32.exe** `make win32` (Win32 OpenGL port, not functional)
 * **sa2.ps2.iso** `make ps2` (PlayStation 2 port, requires [PS2DEV](https://github.com/ps2dev/ps2dev))
 * **EBOOT.PBP** `make sdl_psp` (PlayStation Portable SDL port, requires [PSPDEV](https://github.com/pspdev/pspdev))
+* **sa2.dreamcast.elf** `make dreamcast` (Dreamcast port, requires KallistiOS toolchain)
 
 ## Current state (SA2)
 
@@ -59,7 +60,7 @@ Please see follow [these instructions](./INSTALL.md)
 
 ## Contributing
 
-Join us on [discord](https://discord.gg/vZTvVH3gA9) to get started in helping out. Otherwise, we are always looking for people to document the code base, and there are [many non matching functions](./asm/non_matching) which need human input to resolve. 
+Join us on [discord](https://discord.gg/vZTvVH3gA9) to get started in helping out. Otherwise, we are always looking for people to document the code base, and there are [many non matching functions](./asm/non_matching) which need human input to resolve.
 
 ### Strict No LLM / No AI Policy
 
