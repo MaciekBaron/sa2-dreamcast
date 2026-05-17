@@ -3,14 +3,14 @@ This doc assumes you are somewhat familiar with using a terminal/command line. I
 
 ## Before building
 
-This project is designed to be built on MacOS or Linux. 
+This project is designed to be built on MacOS or Linux.
 
 ### If you only have a windows computer
 
 Install WSL (Ubuntu). Once installed, open this project in the WSL terminal and follow the linux instructions. There are tutorials online for setting up WSL. You may need to mount this project in your WSL environment.
 
 ### Install system requirements
- 
+
 #### On Linux (including WSL)
 ```bash
 sudo apt update
@@ -76,6 +76,18 @@ Tip: On Linux and MacOS this can be opened with `wine sa2.sdl_win32.exe`
 1. Run `make ps2`
 1. `sa2.ps2.iso` will be created
 
+#### For Dreamcast
+
+1. Ensure you have the KallistiOS toolchain installed and set up correctly. You can find instructions on how to do this in the [KallistiOS wiki](https://dreamcast.wiki/Getting_Started_with_Dreamcast_development).
+1. Run `make dreamcast`
+1. `sa2.dreamcast.elf` and `sa2.dreamcast.unstripped.elf` will be created.
+1. You can convert the .elf to a .cdi using `mkdcdisc`.
+
+##### Known issues
+- Leaf Forest currently freezes on load on real hardware
+- Visual glitches in the intro and character select screen - this is an existing issue also present in the PC port
+- Sub 60fps performance in several levels
+
 ### GBA rom
 
 1. Clone [agbcc](https://github.com/SAT-R/agbcc) repo into another folder
@@ -83,13 +95,13 @@ Tip: On Linux and MacOS this can be opened with `wine sa2.sdl_win32.exe`
 1. Inside the `agbcc` folder, run `./build.sh` and then install the compiler in this repo `./install.sh path/to/sa2`
 1. Run `make`
 1. If the rom built successfully you will see this output: `sa2.gba: OK` (if you modify the source code this will no longer output `OK`)
-1. `sa2.gba` will be output. 
+1. `sa2.gba` will be output.
 
 You can execute the rom in an emulator
 
 ## Code formatting
 
-All C code in this repo is formatted with `clang-format-13`. If using the Dev Container this is installed automatically. 
+All C code in this repo is formatted with `clang-format-13`. If using the Dev Container this is installed automatically.
 
 To format code run `make format`
 
